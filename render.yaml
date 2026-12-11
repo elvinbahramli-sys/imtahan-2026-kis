@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: ekzamen-2026-zima
+    runtime: static
+    staticPublishPath: .
+    buildCommand: ""
