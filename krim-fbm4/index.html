@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Экзамен: Kriminalistika</title>
+<meta name="claude:search" content="Онлайн-экзамен «Kriminalistika» для адвокатов: 50 случайных вопросов, 60 минут, результат с разбором ошибок в конце.">
+<style>
+html{color-scheme:light dark}html[data-theme=dark]{color-scheme:dark}html[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:light-dark(#f4f6fa,#12151c);color:light-dark(#1d2433,#e6e9f0);line-height:1.45}
+.w{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:8px 0 16px}
+.card{background:light-dark(#fff,#1e2330);border-radius:14px;padding:16px;box-shadow:0 1px 4px #0001;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:1px solid light-dark(#c9d1e0,#3a4256);background:light-dark(#fff,#1e2330);border-radius:10px;padding:12px 14px;color:inherit}
+button.p{background:#2f6fed;color:#fff;border-color:#2f6fed;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.g{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.g button{flex:1;min-width:70px}
+.m{display:block;width:100%;text-align:left;margin:8px 0}
+input[type=number]{font:inherit;width:90px;padding:10px;border:1px solid light-dark(#c9d1e0,#3a4256);border-radius:10px}
+.bar{height:8px;background:light-dark(#e3e8f2,#2d3447);border-radius:6px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#2f6fed;width:0}
+.top{display:flex;justify-content:space-between;font-size:.9rem;color:light-dark(#5b6577,#a0a9bb)}
+.n{font-size:.75rem;color:light-dark(#8a93a5,#8b94a6)}
+.q{font-size:1.1rem;font-weight:600;margin:6px 0 12px}
+.o{display:flex;gap:10px;width:100%;text-align:left;margin:8px 0;padding:12px}
+.o b{flex:none;width:1.5em}
+.o.ok{background:light-dark(#d9f5e0,#173a24);border-color:#2e9e4d}.o.bad{background:light-dark(#fde1e1,#442020);border-color:#d33}
+.big{font-size:2.4rem;font-weight:700;text-align:center}
+.err{border-left:4px solid #d33;padding:8px 12px;margin:10px 0;background:light-dark(#fafbfd,#262c3b)}
+.err .a{color:light-dark(#1f7a3a,#6fdc8c);margin-top:4px}.hide{display:none}#dlg{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}#dlg.hide{display:none}#dlg .card{max-width:360px;width:100%;margin:0}.ex{font-size:1.3rem;padding:18px}.sub{font-size:.8rem;color:light-dark(#5b6577,#a0a9bb);margin:-4px 0 10px}.o.sel{background:light-dark(#e3ecff,#1f2e50);border-color:#2f6fed}.o.bad2{background:light-dark(#fde1e1,#442020);border-color:#d33}.pg{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0}.pg button{padding:6px 0;font-size:.8rem;border-radius:6px}.pg .d{background:#2f6fed;color:#fff;border-color:#2f6fed}.pg .c{outline:2px solid light-dark(#1d2433,#e6e9f0)}#tm{font-weight:700;font-size:1.1rem}.pass{color:light-dark(#1f9d46,#58d37b)}.fail{color:#d33}.h{font-size:.85rem;margin:2px 0}.s{font-size:.85rem;color:light-dark(#5b6577,#a0a9bb)}
+.tabs{display:flex;gap:8px;margin:0 0 14px}.tabs button{flex:1;font-weight:600}.tabs button.on{background:#2f6fed;color:#fff;border-color:#2f6fed}.ec{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ec .t{font-weight:600;font-size:1.05rem}.back{margin:0 0 8px;padding:8px 12px}.ld{text-align:center;padding:24px 0}.cont{border-left:4px solid #2f6fed}</style></head><body><div class="w">
+<h1 id="h1"></h1>
+<div id="ldg" class="card ld hide"></div>
+<div id="start" class="card hide">
+<div class="s" id="info"></div>
+<button class="m p ex" id="exb"></button>
+<div class="sub" id="sub"></div>
+<div id="hist" class="s"></div>
+</div>
+<div id="dlg" class="hide"><div class="card"><div id="dtx" class="q"></div><div class="g"><button class="p" id="dyes"></button><button id="dno"></button></div></div></div>
+<div id="exam" class="hide">
+<div class="top"><span id="ecnt"></span><span id="tm"></span></div>
+<div class="bar"><i id="epb"></i></div>
+<div class="card"><div class="n" id="enum"></div><div class="q" id="eqt"></div><div id="eopts"></div>
+<div class="g"><button id="eprev"></button><button id="enext"></button></div></div>
+<div class="pg" id="pg"></div>
+<button class="m" id="efin"></button>
+</div>
+<div id="exres" class="hide"><div class="card">
+<div class="s" id="escl" style="text-align:center"></div><div class="big" id="esc"></div>
+<div class="big" id="ev"></div><div class="s" id="etime" style="text-align:center"></div>
+<div class="g"><button id="eagain" class="p"></button></div></div>
+<label class="s"><input type="checkbox" id="eonly"> <span id="eonlyl"></span></label><div id="erev"></div></div>
+</div>
+<script>
+window.EXAM={"id": "ru-kriminalistika", "sector": "ru", "title": "Kriminalistika", "file": "exams/ru-kriminalistika.json", "count": 50, "minutes": 60, "pass": 17};
+var X=window.EXAM;
+// TODO: az-тексты пока по-русски; перевести, когда появятся AZ-экзамены
+var RU={home:"Экзамены 2026",tru:"Русский сектор",taz:"AZ sektor",soon:"Экзамены скоро появятся",qs:"Вопросов в банке: ",go:"Начать",all:"← Все экзамены",exam:"Экзамен: ",cont:"Продолжить экзамен: ",load:"Загрузка…",lerr:"Не удалось загрузить вопросы. Проверьте соединение и обновите страницу.",
+sub:function(x){return x.count+" вопросов, "+x.minutes+" минут, без подсказок. Сдал при "+x.pass+" и более верных."},last:"Последние экзамены:",of:" из ",yes:"сдал",no:"не сдал",
+q:"Вопрос ",ans:"отвечено",left:"Осталось ",prev:"Назад",next:"Далее",fin:"Завершить",cancel:"Отмена",unans:"Без ответа: ",finq:". Завершить экзамен?",
+score:"Ваш балл",pass:"СДАЛ",fail:"НЕ СДАЛ",spent:"Затрачено времени: ",homeb:"Пройти заново",onlyerr:"Только ошибки",your:" (ваш ответ)",right:" (правильный)",noans:"Нет ответа",
+drop:"Незавершённый экзамен «{t}» будет сброшен. Начать новый?",startb:"Начать"};
+var AZ=Object.assign({},RU);
+var S={ru:RU,az:AZ};
+var sec="ru",L="ABCDE",Q=[],cur=window.EXAM,E=null,tid,B={},rt=0;
+var $=function(i){return document.getElementById(i)};
+function T(k){return S[sec][k]}
+function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function rm(k){try{localStorage.removeItem(k)}catch(e){}}
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pad(n){return ("00"+n).slice(-3)}
+function fmt(s){s=Math.max(0,s);var m=Math.floor(s/60),c=s%60;return ("0"+m).slice(-2)+":"+("0"+c).slice(-2)}
+function XK(id){return "exam_"+id}function HK(id){return "hist_"+id}
+(function(){try{if(!X.legacy)return;var a=localStorage.getItem("icra_hist"),b=localStorage.getItem("icra_exam");
+if(a!==null){if(localStorage.getItem(HK(X.id))===null)localStorage.setItem(HK(X.id),a);localStorage.removeItem("icra_hist")}
+if(b!==null){if(localStorage.getItem(XK(X.id))===null)localStorage.setItem(XK(X.id),b);localStorage.removeItem("icra_exam")}}catch(e){}})();
+function show(ids){["ldg","start","exam","exres"].forEach(function(i){$(i).classList.toggle("hide",ids.indexOf(i)<0)})}
+function setTop(title){$("h1").textContent=title}
+function stop(){clearInterval(tid);$("dlg").classList.add("hide");if(E){E=null}}
+function loadBank(x){if(B[x.id])return Promise.resolve(B[x.id]);
+return fetch("/"+x.file).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(q){B[x.id]=q;return q})}
+function route(){var x=X;stop();var my=++rt;
+setTop(T("exam")+x.title);show(["ldg"]);$("ldg").textContent=T("load");
+loadBank(x).then(function(q){if(my!=rt)return;Q=q;
+var sx=ld(XK(x.id),null);
+if(sx&&sx.ids&&sx.end){E=sx;if(Date.now()>=E.end)efinish();else eshow();return}
+startView()}).catch(function(){if(my!=rt)return;$("ldg").textContent=T("lerr")})}
+function startView(){show(["start"]);setTop(T("exam")+cur.title);$("exb").textContent=T("startb");$("sub").textContent=T("sub")(cur);
+$("info").textContent=T("qs")+Q.length;var hd=$("hist");hd.textContent="";var h=ld(HK(cur.id),[]);
+if(h.length){var t0=document.createElement("b");t0.textContent=T("last");hd.appendChild(t0);
+h.forEach(function(x){var d=document.createElement("div");d.className="h";d.textContent=new Date(x.d).toLocaleString("ru-RU")+" — "+x.s+T("of")+x.t+" — "+(x.p?T("yes"):T("no"));hd.appendChild(d)})}}
+function esave(){sv(XK(cur.id),E)}
+function qOf(n){return Q.filter(function(q){return q.n==n})[0]}
+function doStart(){E={ids:sh(Q).slice(0,cur.count).map(function(q){return q.n}),ord:{},ans:{},i:0,t0:Date.now(),end:Date.now()+cur.minutes*60000};
+E.ids.forEach(function(n){E.ord[n]=sh(qOf(n).options.map(function(_,i){return i}))});
+esave();eshow()}
+function eshow(){show(["exam"]);setTop(T("exam")+cur.title);$("eprev").textContent=T("prev");$("enext").textContent=T("next");$("efin").textContent=T("fin");
+clearInterval(tid);$("tm").textContent="";tid=setInterval(tick,1000);tick();erender()}
+function tick(){if(!E)return;var r=Math.round((E.end-Date.now())/1000);$("tm").textContent=T("left")+fmt(r);if(r<=0){efinish()}}
+function erender(){var n=E.ids[E.i],q=qOf(n),tot=E.ids.length;
+$("ecnt").textContent=T("q")+(E.i+1)+T("of")+tot+" ("+T("ans")+" "+Object.keys(E.ans).length+")";
+$("epb").style.width=(Object.keys(E.ans).length/tot*100)+"%";
+$("enum").textContent="№ "+pad(n);$("eqt").textContent=q.q;
+var box=$("eopts");box.textContent="";
+E.ord[n].forEach(function(oi,k){var b=document.createElement("button");b.className="o"+(E.ans[n]===oi?" sel":"");
+var s=document.createElement("b");s.textContent=L[k]+".";var t=document.createElement("span");t.textContent=q.options[oi];
+b.appendChild(s);b.appendChild(t);b.onclick=function(){E.ans[n]=oi;esave();erender()};box.appendChild(b)});
+$("eprev").disabled=E.i==0;$("enext").disabled=E.i==tot-1;
+var g=$("pg");g.textContent="";E.ids.forEach(function(m,i){var b=document.createElement("button");b.textContent=i+1;
+b.className=(E.ans[m]!==undefined?"d ":"")+(i==E.i?"c":"");b.onclick=function(){E.i=i;esave();erender()};g.appendChild(b)})}
+$("eprev").onclick=function(){if(E.i>0){E.i--;esave();erender()}};
+$("enext").onclick=function(){if(E.i<E.ids.length-1){E.i++;esave();erender()}};
+var yes=null;
+function ask(txt,ok,okl){$("dtx").textContent=txt;$("dyes").textContent=okl;$("dno").textContent=T("cancel");yes=ok;$("dlg").classList.remove("hide")}
+$("efin").onclick=function(){var u=E.ids.length-Object.keys(E.ans).length;ask(T("unans")+u+T("finq"),efinish,T("fin"))};
+$("dno").onclick=function(){$("dlg").classList.add("hide")};
+$("dyes").onclick=function(){$("dlg").classList.add("hide");var f=yes;yes=null;if(f)f()};
+$("exb").onclick=doStart;
+function efinish(){if(!E)return;$("dlg").classList.add("hide");clearInterval(tid);var e=E;E=null;rm(XK(cur.id));
+var ok=0,tot=e.ids.length;
+e.ids.forEach(function(n){if(e.ans[n]===0)ok++});
+show(["exres"]);setTop(T("exam")+cur.title);$("escl").textContent=T("score");$("eagain").textContent=T("homeb");$("eonlyl").textContent=T("onlyerr");
+$("esc").textContent=T("score")+": "+ok+T("of")+tot;
+{var pass=ok>=cur.pass,spent=Math.min(cur.minutes*60,Math.round((Date.now()-e.t0)/1000));
+var h=ld(HK(cur.id),[]);h.unshift({d:Date.now(),s:ok,t:tot,p:pass});sv(HK(cur.id),h.slice(0,10));
+$("ev").textContent=pass?T("pass"):T("fail");$("ev").className="big "+(pass?"pass":"fail");$("etime").textContent=T("spent")+fmt(spent)}
+var box=$("erev");box.textContent="";
+e.ids.forEach(function(n,i){var q=qOf(n),a=e.ans[n],wrong=a!==0;var d=document.createElement("div");d.className="err"+(wrong?" w":" r");d.style.borderLeftColor=wrong?"#d33":"#2e9e4d";
+var h1=document.createElement("div");h1.className="n";h1.textContent=(i+1)+". № "+pad(n);
+var t=document.createElement("div");t.textContent=q.q;d.appendChild(h1);d.appendChild(t);
+e.ord[n].forEach(function(oi,k){var o=document.createElement("div");o.className="o"+(oi===0?" ok":(oi===a?" bad":""));o.style.margin="4px 0";
+var s=document.createElement("b");s.textContent=L[k]+".";var x=document.createElement("span");x.textContent=q.options[oi]+(oi===a?T("your"):"")+(oi===0?T("right"):"");
+o.appendChild(s);o.appendChild(x);d.appendChild(o)});
+if(a===undefined){var u=document.createElement("div");u.className="s";u.textContent=T("noans");d.appendChild(u)}
+box.appendChild(d)});
+efilt()}
+function efilt(){var on=$("eonly").checked;Array.prototype.forEach.call($("erev").children,function(d){d.classList.toggle("hide",on&&d.classList.contains("r"))})}
+$("eonly").onchange=efilt;
+$("eagain").onclick=route;
+route();
+</script></body></html>

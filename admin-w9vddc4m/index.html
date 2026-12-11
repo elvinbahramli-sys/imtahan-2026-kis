@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Экзамены 2026</title>
+<style>
+html{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:light-dark(#f4f6fa,#12151c);color:light-dark(#1d2433,#e6e9f0)}
+.w{max-width:720px;margin:0 auto;padding:16px}h1{font-size:1.3rem}
+.card{background:light-dark(#fff,#1e2330);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px #0001}
+button,a.b{font:inherit;cursor:pointer;border:1px solid light-dark(#c9d1e0,#3a4256);background:light-dark(#fff,#1e2330);border-radius:10px;padding:10px 14px;color:inherit;text-decoration:none;display:inline-block}
+.p{background:#2f6fed;color:#fff;border-color:#2f6fed;font-weight:600}
+.tabs{display:flex;gap:8px;margin:0 0 14px}.tabs button{flex:1;font-weight:600}.tabs .on{background:#2f6fed;color:#fff;border-color:#2f6fed}
+.ec{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.t{font-weight:600}.s{font-size:.8rem;opacity:.7}.cont{border-left:4px solid #2f6fed}
+</style></head><body><div class="w"><h1>Экзамены 2026</h1><div id="cont"></div>
+<div class="tabs"><button id="tru">Русский сектор</button><button id="taz">AZ sektor</button></div><div id="list"></div></div>
+<script>
+var EX=[{"id": "ru-icra-huququ", "sector": "ru", "title": "İcra hüququ", "slug": "icra-sjz7"}, {"id": "ru-mehkeme-psixiatriyasi", "sector": "ru", "title": "Məhkəmə psixiatriyası", "slug": "psix-95ed"}, {"id": "ru-kriminalistika", "sector": "ru", "title": "Kriminalistika", "slug": "krim-fbm4"}, {"id": "ru-kiber-tehlukesizlik", "sector": "ru", "title": "Kiber təhlükəsizlik", "slug": "kiber-8qxx"}],BASE="https://ekzamen-2026-zima.onrender.com/",sec="ru";
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function active(){var r=null;EX.forEach(function(x){try{var s=JSON.parse(localStorage.getItem("exam_"+x.id));if(s&&s.ids&&s.end&&(!r||s.t0>r.s.t0))r={x:x,s:s}}catch(e){}});return r}
+function render(){$("tru").className=sec=="ru"?"on":"";$("taz").className=sec=="az"?"on":"";
+var c=$("cont");c.textContent="";var a=active();
+if(a){var k=el("div","card cont");var l=el("a","b p","Продолжить экзамен: "+a.x.title);l.href="/"+a.x.slug+"/";k.appendChild(l);c.appendChild(k)}
+var l=$("list");l.textContent="";var xs=EX.filter(function(x){return x.sector==sec});
+if(!xs.length)l.appendChild(el("div","card s","Экзамены скоро появятся"));
+xs.forEach(function(x){var k=el("div","card ec");var d=el("div");d.appendChild(el("div","t",x.title));
+var g=el("div");var go=el("a","b p","Начать");go.href="/"+x.slug+"/";
+var cp=el("button","","Копировать ссылку");cp.style.marginLeft="8px";
+cp.onclick=function(){try{navigator.clipboard.writeText(BASE+x.slug+"/").then(function(){cp.textContent="Скопировано"},function(){cp.textContent="Ошибка"})}catch(e){cp.textContent="Ошибка"}setTimeout(function(){cp.textContent="Копировать ссылку"},1500)};
+g.appendChild(go);g.appendChild(cp);k.appendChild(d);k.appendChild(g);l.appendChild(k)})}
+$("tru").onclick=function(){sec="ru";render()};$("taz").onclick=function(){sec="az";render()};render();
+</script></body></html>
