@@ -12,7 +12,7 @@ button,a.b{font:inherit;cursor:pointer;border:1px solid light-dark(#c9d1e0,#3a42
 </style></head><body><div class="w"><h1>Экзамены 2026</h1><div id="cont"></div>
 <div class="tabs"><button id="tru">Русский сектор</button><button id="taz">AZ sektor</button></div><div id="list"></div></div>
 <script>
-var EX=[{"id": "ru-icra-huququ", "sector": "ru", "title": "İcra hüququ", "slug": "icra-sjz7"}, {"id": "ru-mehkeme-psixiatriyasi", "sector": "ru", "title": "Məhkəmə psixiatriyası", "slug": "psix-95ed"}, {"id": "ru-kriminalistika", "sector": "ru", "title": "Kriminalistika", "slug": "krim-fbm4"}, {"id": "ru-kiber-tehlukesizlik", "sector": "ru", "title": "Kiber təhlükəsizlik", "slug": "kiber-8qxx"}],BASE="https://ekzamen-2026-zima.onrender.com/",sec="ru";
+var EX=[{"id": "ru-icra-huququ", "sector": "ru", "title": "İcra hüququ", "slug": "icra-sjz7"}, {"id": "ru-mehkeme-psixiatriyasi", "sector": "ru", "title": "Məhkəmə psixiatriyası", "slug": "psix-95ed"}, {"id": "ru-kriminalistika", "sector": "ru", "title": "Kriminalistika", "slug": "krim-fbm4"}, {"id": "ru-kiber-tehlukesizlik", "sector": "ru", "title": "Kiber təhlükəsizlik", "slug": "kiber-8qxx"}, {"id": "az-avropa-huququ", "sector": "az", "title": "Avropa hüququ", "slug": "avr-zume"}],BASE="https://ekzamen-2026-zima.onrender.com/",sec="ru";
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function active(){var r=null;EX.forEach(function(x){try{var s=JSON.parse(localStorage.getItem("exam_"+x.id));if(s&&s.ids&&s.end&&(!r||s.t0>r.s.t0))r={x:x,s:s}}catch(e){}});return r}
