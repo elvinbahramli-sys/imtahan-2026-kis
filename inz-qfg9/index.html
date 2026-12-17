@@ -17,7 +17,7 @@ header{background:var(--band);background-image:radial-gradient(120% 140% at 100%
 h1{font-size:clamp(24px,5.4vw,38px);line-height:1.08;margin:2px 0 0;font-weight:700}
 main{margin-top:-50px;padding-bottom:40px}
 button{font:inherit;color:inherit;cursor:pointer;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 16px;min-height:46px;font-weight:500}
-button:hover:not(:disabled){border-color:var(--olive)}
+button:not(.o):not(.d):not(.p):hover:not(:disabled){border-color:var(--olive)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button.p{background:var(--gold);border-color:var(--gold);color:var(--goldink);font-weight:600}
 button.p:hover:not(:disabled){background:#f1d04a;border-color:#f1d04a}
@@ -45,7 +45,7 @@ input[type=number]{font:inherit;color:inherit;background:var(--card);width:100px
 .q{font-size:clamp(18px,3.2vw,22px);font-weight:600;line-height:1.38;margin:12px 0 18px}
 .o{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;margin:10px 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:transparent;line-height:1.4;font-weight:400}
 .o b{flex:none;min-width:30px;height:26px;padding:0 4px;border-radius:7px;display:grid;place-items:center;font-size:14px;font-weight:600;background:var(--card2);border:1px solid var(--line)}
-button.o:hover:not(:disabled){border-color:var(--olive);background:var(--selbg)}
+button.o:not(.ok):not(.bad):not(.bad2):not(.sel):hover:not(:disabled){border-color:var(--olive);background:var(--selbg)}
 .o.sel{border-color:var(--olive);background:var(--selbg)}.o.sel b{background:var(--olive);border-color:var(--olive);color:light-dark(#fff,#1a1f10)}
 .o.ok{border-color:var(--ok);background:var(--okbg)}.o.ok b{background:var(--ok);border-color:var(--ok);color:#fff}
 .o.bad,.o.bad2{border-color:var(--bad);background:var(--badbg)}.o.bad b,.o.bad2 b{background:var(--bad);border-color:var(--bad);color:#fff}
