@@ -12,7 +12,7 @@ button,a.b{font:inherit;cursor:pointer;border:1px solid light-dark(#c9d1e0,#3a42
 </style></head><body><div class="w"><h1>Экзамены 2026</h1><div id="cont"></div>
 <div class="tabs"><button id="tru">Русский сектор</button><button id="taz">AZ sektor</button></div><div id="list"></div></div>
 <script>
-var EX=[{"id": "ru-icra-huququ", "sector": "ru", "title": "İcra hüququ", "slug": "icra-sjz7"}, {"id": "ru-mehkeme-psixiatriyasi", "sector": "ru", "title": "Məhkəmə psixiatriyası", "slug": "psix-95ed"}, {"id": "ru-kriminalistika", "sector": "ru", "title": "Kriminalistika", "slug": "krim-fbm4"}, {"id": "ru-kiber-tehlukesizlik", "sector": "ru", "title": "Kiber təhlükəsizlik", "slug": "kiber-8qxx"}, {"id": "az-avropa-huququ", "sector": "az", "title": "Avropa hüququ", "slug": "avr-zume"}, {"id": "az-inzibati-prosessual-huquq", "sector": "az", "title": "İnzibati prosessual hüquq", "slug": "inz-qfg9"}, {"id": "az-mehkeme-ekspertizasi", "sector": "az", "title": "Məhkəmə ekspertizası", "slug": "eksp-xwji"}, {"id": "az-huquqi-yazi", "sector": "az", "title": "Hüquqi yazı", "slug": "yazi-3ck1"}],BASE="https://ekzamen-2026-zima.onrender.com/",sec="ru";
+var EX=[{"id": "ru-icra-huququ", "sector": "ru", "title": "İcra hüququ", "slug": "icra-sjz7"}, {"id": "ru-mehkeme-psixiatriyasi", "sector": "ru", "title": "Məhkəmə psixiatriyası", "slug": "psix-95ed"}, {"id": "ru-kriminalistika", "sector": "ru", "title": "Kriminalistika", "slug": "krim-fbm4"}, {"id": "ru-kiber-tehlukesizlik", "sector": "ru", "title": "Kiber təhlükəsizlik", "slug": "kiber-8qxx"}, {"id": "az-avropa-huququ", "sector": "az", "title": "Avropa hüququ", "slug": "avr-zume", "date": "21 декабря, 12:00 · ауд. 443"}, {"id": "az-mehkeme-ekspertizasi", "sector": "az", "title": "Məhkəmə ekspertizası", "slug": "eksp-xwji", "date": "22 декабря, 10:00 · ауд. 443"}, {"id": "az-huquqi-yazi", "sector": "az", "title": "Hüquqi yazı", "slug": "yazi-3ck1", "date": "23 декабря, 10:00 · ауд. 437"}, {"id": "az-inzibati-prosessual-huquq", "sector": "az", "title": "İnzibati prosessual hüquq", "slug": "inz-qfg9", "date": "25 декабря, 10:00 · ауд. 208"}],BASE="https://ekzamen-2026-zima.onrender.com/",sec="ru";
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function active(){var r=null;EX.forEach(function(x){try{var s=JSON.parse(localStorage.getItem("exam_"+x.id));if(s&&s.ids&&s.end&&(!r||s.t0>r.s.t0))r={x:x,s:s}}catch(e){}});return r}
@@ -21,7 +21,7 @@ var c=$("cont");c.textContent="";var a=active();
 if(a){var k=el("div","card cont");var l=el("a","b p","Продолжить экзамен: "+a.x.title);l.href="/"+a.x.slug+"/";k.appendChild(l);c.appendChild(k)}
 var l=$("list");l.textContent="";var xs=EX.filter(function(x){return x.sector==sec});
 if(!xs.length)l.appendChild(el("div","card s","Экзамены скоро появятся"));
-xs.forEach(function(x){var k=el("div","card ec");var d=el("div");d.appendChild(el("div","t",x.title));
+xs.forEach(function(x){var k=el("div","card ec");var d=el("div");d.appendChild(el("div","t",x.title));if(x.date)d.appendChild(el("div","s",x.date));
 var g=el("div");var go=el("a","b p","Начать");go.href="/"+x.slug+"/";
 var cp=el("button","","Копировать ссылку");cp.style.marginLeft="8px";
 cp.onclick=function(){try{navigator.clipboard.writeText(BASE+x.slug+"/").then(function(){cp.textContent="Скопировано"},function(){cp.textContent="Ошибка"})}catch(e){cp.textContent="Ошибка"}setTimeout(function(){cp.textContent="Копировать ссылку"},1500)};
