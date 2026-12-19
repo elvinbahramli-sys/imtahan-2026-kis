@@ -98,7 +98,7 @@ input[type=checkbox]{accent-color:var(--band);width:20px;height:20px}
 <div class="s" id="escl" style="text-align:center"></div><div class="big" id="esc"></div>
 <div class="big" id="ev"></div><div class="s" id="etime" style="text-align:center"></div>
 <div class="g"><button id="eagain" class="p"></button></div></div>
-<label class="s"><input type="checkbox" id="eonly"> <span id="eonlyl"></span></label><div id="erev"></div></div>
+<div id="erev"></div></div>
 </div></main>
 <script>
 window.EXAM={"id":"az-inzibati-prosessual-huquq","title":"İnzibati prosessual hüquq","count":50,"minutes":60,"pass":17};
@@ -107,7 +107,7 @@ var X=window.EXAM;
 var AZ={exam:"İmtahan: ",qs:"Bankdakı sualların sayı: ",startb:"İmtahana başla",
 sub:function(x){return x.count+" sual, "+x.minutes+" dəqiqə, köməksiz. "+x.pass+" və ya daha çox düzgün cavab olduqda keçdi sayılır."},last:"Son imtahanlar:",of:" / ",yes:"keçdi",no:"keçmədi",
 q:"Sual ",ans:"cavablanıb",left:"Qalan vaxt: ",prev:"Əvvəlki",next:"Növbəti",fin:"Bitir",cancel:"Ləğv et",unans:"Cavabsız suallar: ",finq:". İmtahanı bitirmək istəyirsiniz?",
-score:"Nəticə",pass:"KEÇDİ",fail:"KEÇMƏDİ",spent:"Sərf olunan vaxt: ",homeb:"Yenidən başla",onlyerr:"Yalnız səhvlər",your:" (sizin cavabınız)",right:" (düzgün cavab)",noans:"Cavab verilməyib",ok:"Düzgün",bad:"Səhv"};
+score:"Nəticə",pass:"KEÇDİ",fail:"KEÇMƏDİ",spent:"Sərf olunan vaxt: ",homeb:"Yenidən başla",your:" (sizin cavabınız)",right:" (düzgün cavab)",noans:"Cavab verilməyib",ok:"Düzgün",bad:"Səhv"};
 var S={az:AZ};
 var sec="az",L="ABCDE",Q=[],cur=window.EXAM,E=null,tid,B={},rt=0;
 var $=function(i){return document.getElementById(i)};
@@ -133,11 +133,12 @@ function startView(){show(["start"]);setTop(T("exam")+cur.title);$("exb").textCo
 $("info").textContent=T("qs")+Q.length;var hd=$("hist");hd.textContent="";var h=ld(HK(cur.id),[]);
 if(h.length){var t0=document.createElement("b");t0.textContent=T("last");hd.appendChild(t0);
 h.forEach(function(x){var d=document.createElement("div");d.className="h";d.textContent=new Date(x.d).toLocaleString("az-AZ")+" — "+"Düz "+x.s+" · Səhv "+(x.t-x.s)+" ("+Math.round(x.s/x.t*100)+"%) — "+(x.p?T("yes"):T("no"));d.style.cursor="pointer";d.title="Səhvlərə baxmaq üçün toxunun";d.onclick=function(){showAttempt(x)};hd.appendChild(d)})}renderStats(hd)}
-function showAttempt(x){show(["exres"]);setTop(T("exam")+cur.title);$("escl").textContent=new Date(x.d).toLocaleString("az-AZ");$("esc").textContent="Düz "+x.s+" · Səhv "+(x.t-x.s);var pc=Math.round(x.s/x.t*100);$("ev").textContent=pc+"% — "+(x.p?T("pass"):T("fail"));$("ev").className="big "+(x.p?"pass":"fail");$("etime").textContent="";$("eagain").textContent="Ana səhifə";$("eonly").parentNode.classList.add("hide");var box=$("erev");box.textContent="";
-if(!x.w||!x.w.length){var m=document.createElement("div");m.className="s";m.style.textAlign="center";m.textContent=x.w?"Səhv yoxdur!":"Bu qeyddə səhvlər saxlanılmayıb (köhnə imtahan).";box.appendChild(m);return}
-x.w.forEach(function(it,i){var q=qOf(it.n);if(!q)return;var d=document.createElement("div");d.className="err w";d.style.borderLeftColor="#d33";var h1=document.createElement("div");h1.className="n";h1.textContent=(i+1)+". ("+T("q")+"№"+it.n+")";var t=document.createElement("div");t.textContent=q.q;d.appendChild(h1);d.appendChild(t);
-q.options.forEach(function(op,oi){var o=document.createElement("div");o.className="o"+(oi===q.correct?" ok":(oi===it.a?" bad":""));o.style.margin="4px 0";var s=document.createElement("b");s.textContent=L[oi]+".";var y=document.createElement("span");y.textContent=op+(oi===it.a?T("your"):"")+(oi===q.correct?T("right"):"");o.appendChild(s);o.appendChild(y);d.appendChild(o)});
-if(it.a==null){var u=document.createElement("div");u.className="s";u.textContent=T("noans");d.appendChild(u)}
+function showAttempt(x){show(["exres"]);setTop(T("exam")+cur.title);$("escl").textContent=new Date(x.d).toLocaleString("az-AZ");$("esc").textContent="Düz "+x.s+" · Səhv "+(x.t-x.s);var pc=Math.round(x.s/x.t*100);$("ev").textContent=pc+"% — "+(x.p?T("pass"):T("fail"));$("ev").className="big "+(x.p?"pass":"fail");$("etime").textContent="";$("eagain").textContent="Ana səhifə";var box=$("erev");box.textContent="";
+var wm={};(x.w||[]).forEach(function(it){wm[it.n]=it});var items=x.all?x.all.map(function(n){return wm[n]||{n:n,ok:true}}):x.w;
+if(!items||!items.length){var m=document.createElement("div");m.className="s";m.style.textAlign="center";m.textContent=x.w?"Səhv yoxdur!":"Bu qeyddə səhvlər saxlanılmayıb (köhnə imtahan).";box.appendChild(m);return}
+items.forEach(function(it,i){var q=qOf(it.n);if(!q)return;var a=it.ok?q.correct:it.a,r=a===q.correct;var d=document.createElement("div");d.className="err"+(r?" r":" w");d.style.borderLeftColor=r?"#2e9e4d":"#d33";var h1=document.createElement("div");h1.className="n";h1.textContent=(i+1)+". ("+T("q")+"№"+it.n+")";var t=document.createElement("div");t.textContent=q.q;d.appendChild(h1);d.appendChild(t);
+q.options.forEach(function(op,oi){var o=document.createElement("div");o.className="o"+(oi===q.correct?" ok":(oi===a?" bad":""));o.style.margin="4px 0";var s=document.createElement("b");s.textContent=L[oi]+".";var y=document.createElement("span");y.textContent=op+(oi===a?T("your"):"")+(oi===q.correct?T("right"):"");o.appendChild(s);o.appendChild(y);d.appendChild(o)});
+if(a==null){var u=document.createElement("div");u.className="s";u.textContent=T("noans");d.appendChild(u)}
 box.appendChild(d)})}
 function SK(id){return "stat_"+id}
 function rec(ok){var s=ld(SK(cur.id),{ok:0,bad:0,days:{}});var d=new Date().toISOString().slice(0,10);var x=s.days[d]||[0,0];if(ok){s.ok++;x[0]++}else{s.bad++;x[1]++}s.days[d]=x;sv(SK(cur.id),s)}
@@ -172,10 +173,10 @@ $("exb").onclick=doStart;
 function efinish(){if(!E)return;$("dlg").classList.add("hide");clearInterval(tid);var e=E;E=null;rm(XK(cur.id));
 var ok=0,tot=e.ids.length;
 e.ids.forEach(function(n){if(e.ans[n]===0)ok++;if(e.ans[n]!==undefined)rec(e.ans[n]===0)});
-show(["exres"]);setTop(T("exam")+cur.title);$("escl").textContent=T("score");$("eagain").textContent=T("homeb");$("eonlyl").textContent=T("onlyerr");$("eonly").parentNode.classList.remove("hide");
+show(["exres"]);setTop(T("exam")+cur.title);$("escl").textContent=T("score");$("eagain").textContent=T("homeb");
 $("esc").textContent=T("score")+": "+ok+T("of")+tot+" ("+Math.round(ok/tot*100)+"%)";
 {var pass=ok>=cur.pass,spent=Math.min(cur.minutes*60,Math.round((Date.now()-e.t0)/1000));
-var h=ld(HK(cur.id),[]);h.unshift({d:Date.now(),s:ok,t:tot,p:pass,w:e.ids.filter(function(n){return e.ans[n]!==0}).map(function(n){return {n:n,a:(e.ans[n]===undefined?null:e.ans[n])}})});sv(HK(cur.id),h.slice(0,30));
+var h=ld(HK(cur.id),[]);h.unshift({d:Date.now(),s:ok,t:tot,p:pass,all:e.ids,w:e.ids.filter(function(n){return e.ans[n]!==0}).map(function(n){return {n:n,a:(e.ans[n]===undefined?null:e.ans[n])}})});sv(HK(cur.id),h.slice(0,30));
 $("ev").textContent=pass?T("pass"):T("fail");$("ev").className="big "+(pass?"pass":"fail");$("etime").textContent=T("spent")+fmt(spent)}
 var box=$("erev");box.textContent="";
 e.ids.forEach(function(n,i){var q=qOf(n),a=e.ans[n],wrong=a!==0;var d=document.createElement("div");d.className="err"+(wrong?" w":" r");d.style.borderLeftColor=wrong?"#d33":"#2e9e4d";
@@ -186,9 +187,7 @@ var s=document.createElement("b");s.textContent=L[k]+".";var x=document.createEl
 o.appendChild(s);o.appendChild(x);d.appendChild(o)});
 if(a===undefined){var u=document.createElement("div");u.className="s";u.textContent=T("noans");d.appendChild(u)}
 box.appendChild(d)});
-$("eonly").checked=true;efilt()}
-function efilt(){var on=$("eonly").checked;Array.prototype.forEach.call($("erev").children,function(d){d.classList.toggle("hide",on&&d.classList.contains("r"))})}
-$("eonly").onchange=efilt;
+}
 $("eagain").onclick=route;
 var LK="learn_"+X.id,li=0,lok=0,lbad=0,lo=[],la=null;
 function lshow(){show(["learn"]);setTop("Bütün suallar: "+cur.title);li=Math.min(Math.max(ld(LK,0),0),Q.length-1);lok=0;lbad=0;lrender()}

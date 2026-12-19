@@ -10,13 +10,13 @@ button,a.b{font:inherit;cursor:pointer;border:1px solid light-dark(#c9d1e0,#3a42
 .tabs{display:flex;gap:8px;margin:0 0 14px}.tabs button{flex:1;font-weight:600}.tabs .on{background:#647626;color:#fff;border-color:#647626}
 .ec{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.t{font-weight:600}.s{font-size:.8rem;opacity:.7}.cont{border-left:4px solid light-dark(#647626,#a3b85a)}
 </style></head><body><div class="w"><h1>Экзамены 2026</h1><div id="cont"></div>
-<div class="tabs"><button id="tru">Русский сектор</button><button id="taz">AZ sektor</button></div><div id="list"></div></div>
+<div class="tabs"><button id="taz">AZ sektor</button></div><div id="list"></div></div>
 <script>
-var EX=[{"id": "ru-icra-huququ", "sector": "ru", "title": "İcra hüququ", "slug": "icra-sjz7"}, {"id": "ru-mehkeme-psixiatriyasi", "sector": "ru", "title": "Məhkəmə psixiatriyası", "slug": "psix-95ed"}, {"id": "ru-kriminalistika", "sector": "ru", "title": "Kriminalistika", "slug": "krim-fbm4"}, {"id": "ru-kiber-tehlukesizlik", "sector": "ru", "title": "Kiber təhlükəsizlik", "slug": "kiber-8qxx"}, {"id": "az-avropa-huququ", "sector": "az", "title": "Avropa hüququ", "slug": "avr-zume", "date": "21 декабря, 12:00 · ауд. 443"}, {"id": "az-mehkeme-ekspertizasi", "sector": "az", "title": "Məhkəmə ekspertizası", "slug": "eksp-xwji", "date": "22 декабря, 10:00 · ауд. 443"}, {"id": "az-huquqi-yazi", "sector": "az", "title": "Hüquqi yazı", "slug": "yazi-3ck1", "date": "23 декабря, 10:00 · ауд. 437"}, {"id": "az-inzibati-prosessual-huquq", "sector": "az", "title": "İnzibati prosessual hüquq", "slug": "inz-qfg9", "date": "25 декабря, 10:00 · ауд. 208"}],BASE="https://ekzamen-2026-zima.onrender.com/",sec="ru";
+var EX=[{"id": "az-avropa-huququ", "sector": "az", "title": "Avropa hüququ", "slug": "avr-zume", "date": "21 декабря, 12:00 · ауд. 443"}, {"id": "az-mehkeme-ekspertizasi", "sector": "az", "title": "Məhkəmə ekspertizası", "slug": "eksp-xwji", "date": "22 декабря, 10:00 · ауд. 443"}, {"id": "az-huquqi-yazi", "sector": "az", "title": "Hüquqi yazı", "slug": "yazi-3ck1", "date": "23 декабря, 10:00 · ауд. 437"}, {"id": "az-inzibati-prosessual-huquq", "sector": "az", "title": "İnzibati prosessual hüquq", "slug": "inz-qfg9", "date": "25 декабря, 10:00 · ауд. 208"}],BASE="https://ekzamen-2026-zima.onrender.com/",sec="az";
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function active(){var r=null;EX.forEach(function(x){try{var s=JSON.parse(localStorage.getItem("exam_"+x.id));if(s&&s.ids&&s.end&&(!r||s.t0>r.s.t0))r={x:x,s:s}}catch(e){}});return r}
-function render(){$("tru").className=sec=="ru"?"on":"";$("taz").className=sec=="az"?"on":"";
+function render(){$("taz").className=sec=="az"?"on":"";
 var c=$("cont");c.textContent="";var a=active();
 if(a){var k=el("div","card cont");var l=el("a","b p","Продолжить экзамен: "+a.x.title);l.href="/"+a.x.slug+"/";k.appendChild(l);c.appendChild(k)}
 var l=$("list");l.textContent="";var xs=EX.filter(function(x){return x.sector==sec});
@@ -26,5 +26,5 @@ var g=el("div");var go=el("a","b p","Начать");go.href="/"+x.slug+"/";
 var cp=el("button","","Копировать ссылку");cp.style.marginLeft="8px";
 cp.onclick=function(){try{navigator.clipboard.writeText(BASE+x.slug+"/").then(function(){cp.textContent="Скопировано"},function(){cp.textContent="Ошибка"})}catch(e){cp.textContent="Ошибка"}setTimeout(function(){cp.textContent="Копировать ссылку"},1500)};
 g.appendChild(go);g.appendChild(cp);k.appendChild(d);k.appendChild(g);l.appendChild(k)})}
-$("tru").onclick=function(){sec="ru";render()};$("taz").onclick=function(){sec="az";render()};render();
+$("taz").onclick=function(){sec="az";render()};render();
 </script></body></html>
