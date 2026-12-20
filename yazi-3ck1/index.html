@@ -191,15 +191,20 @@ if(a===undefined){var u=document.createElement("div");u.className="s";u.textCont
 box.appendChild(d)});
 }
 $("eagain").onclick=route;
-var AK="all_"+X.id,LS,LK="learn_"+X.id,li=0,lo=[],la=null;
-function lload(){var s=ld(AK,null),ob=function(v){return v&&typeof v=="object"?v:{}};s=ob(s);return {on:s.on?1:0,a:ob(s.a),o:ob(s.o)}}
+var AK="all_"+X.id,LS,LQ,LK="learn_"+X.id,li=0,lo=[],la=null;
+function lload(){var s=ld(AK,null),ob=function(v){return v&&typeof v=="object"?v:{}};s=ob(s);return {on:s.on?1:0,a:ob(s.a),o:ob(s.o),q:Array.isArray(s.q)?s.q:[]}}
 function isOrd(o,q){return Array.isArray(o)&&o.length==q.options.length&&q.options.every(function(_,i){return o.indexOf(i)>=0})}
 function chosen(q){var a=LS.a[q.n];return typeof a=="number"&&q.options[a]!==undefined?a:null}
 function lstat(){var ok=0,bad=0;Q.forEach(function(q){var a=chosen(q);if(a===null)return;if(a===q.correct)ok++;else bad++});
 $("lst").textContent="Düz: "+ok+" · Səhv: "+bad+" · Cavablanıb: "+(ok+bad)+" / "+Q.length+(ok+bad==Q.length?" · Tamamlandı":"")}
 function lpaint(q){Array.prototype.forEach.call($("lopts").children,function(c,j){if(lo[j]===q.correct)c.classList.add("ok");else if(lo[j]===la)c.classList.add("bad")});lstat()}
-function lshow(){show(["learn"]);setTop("Bütün suallar: "+cur.title);LS=lload();LS.on=1;li=Math.min(Math.max(Math.floor(+ld(LK,0))||0,0),Q.length-1);lrender()}
-function lrender(){var q=Q[li];sv(LK,li);la=null;lo=LS.o[q.n];if(!isOrd(lo,q))lo=LS.o[q.n]=sh(q.options.map(function(_,i){return i}));sv(AK,LS);
+function lorder(){var by={},seen={};Q.forEach(function(q){by[q.n]=q});var had=LS.q.length;
+var have=LS.q.filter(function(n){if(!by[n]||seen[n])return false;return seen[n]=true});
+var rest=Q.filter(function(q){return !seen[q.n]}),done=rest.filter(function(q){return chosen(q)!==null});
+LQ=have.map(function(n){return by[n]}).concat(done,sh(rest.filter(function(q){return chosen(q)===null})));
+LS.q=LQ.map(function(q){return q.n});if(!had)li=Math.min(done.length,Q.length-1)}
+function lshow(){show(["learn"]);setTop("Bütün suallar: "+cur.title);LS=lload();LS.on=1;li=Math.min(Math.max(Math.floor(+ld(LK,0))||0,0),Q.length-1);lorder();lrender()}
+function lrender(){var q=LQ[li];sv(LK,li);la=null;lo=LS.o[q.n];if(!isOrd(lo,q))lo=LS.o[q.n]=sh(q.options.map(function(_,i){return i}));sv(AK,LS);
 $("lnum").textContent=(li+1)+" / "+Q.length;$("lqt").textContent=q.q;
 var box=$("lopts");box.textContent="";
 lo.forEach(function(oi,k){var b=document.createElement("button");b.className="o";
@@ -210,7 +215,7 @@ lpaint(q)};box.appendChild(b)});
 la=chosen(q);if(la!==null)lpaint(q);else lstat();
 $("lprev").disabled=li==0;$("lnext").disabled=li==Q.length-1;window.scrollTo(0,0)}
 $("lrb").onclick=lshow;$("lhome").onclick=function(){LS.on=0;sv(AK,LS);startView()};
-$("lrs").onclick=function(){ask("Bütün cavablar silinsin və əvvəldən başlanılsın?",function(){LS={on:1,a:{},o:{}};li=0;lrender()},"Yenidən başla")};
+$("lrs").onclick=function(){ask("Bütün cavablar silinsin və əvvəldən başlanılsın?",function(){LS={on:1,a:{},o:{},q:[]};lorder();li=0;lrender()},"Yenidən başla")};
 $("lprev").onclick=function(){if(li>0){li--;lrender()}};
 $("lnext").onclick=function(){if(li<Q.length-1){li++;lrender()}};
 $("ljb").onclick=function(){var n=parseInt($("ljn").value,10);if(n>=1&&n<=Q.length){li=n-1;$("ljn").value="";lrender()}};
