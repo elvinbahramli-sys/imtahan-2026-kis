@@ -93,6 +93,7 @@ input[type=checkbox]{accent-color:var(--band);width:20px;height:20px}
 <div class="card"><div class="n" id="lnum"></div><div class="q" id="lqt"></div><div id="lopts"></div>
 <div class="g"><button id="lprev">Əvvəlki</button><button id="lnext" class="p">Növbəti</button></div>
 <div class="g"><input type="number" id="ljn" min="1" placeholder="№" inputmode="numeric"><button id="ljb">Suala keç</button></div></div>
+<button class="m" id="lrs">Yenidən başla</button>
 </div>
 <div id="exres" class="hide"><div class="card">
 <div class="s" id="escl" style="text-align:center"></div><div class="big" id="esc"></div>
@@ -128,6 +129,7 @@ setTop(T("exam")+x.title);show(["ldg"]);
 loadBank(x).then(function(q){if(my!=rt)return;Q=q;
 var sx=ld(XK(x.id),null);
 if(sx&&sx.ids&&sx.end){E=sx;if(Date.now()>=E.end)efinish();else eshow();return}
+if(lload().on){lshow();return}
 startView()})}
 function startView(){show(["start"]);setTop(T("exam")+cur.title);$("exb").textContent=T("startb");$("sub").textContent=T("sub")(cur);
 $("info").textContent=T("qs")+Q.length;var hd=$("hist");hd.textContent="";var h=ld(HK(cur.id),[]);
@@ -189,19 +191,26 @@ if(a===undefined){var u=document.createElement("div");u.className="s";u.textCont
 box.appendChild(d)});
 }
 $("eagain").onclick=route;
-var LK="learn_"+X.id,li=0,lok=0,lbad=0,lo=[],la=null;
-function lshow(){show(["learn"]);setTop("Bütün suallar: "+cur.title);li=Math.min(Math.max(ld(LK,0),0),Q.length-1);lok=0;lbad=0;lrender()}
-function lrender(){var q=Q[li];sv(LK,li);la=null;lo=sh(q.options.map(function(_,i){return i}));
-$("lnum").textContent=(li+1)+" / "+Q.length;$("lqt").textContent=q.q;$("lst").textContent="Düz: "+lok+" · Səhv: "+lbad;
+var AK="all_"+X.id,LS,LK="learn_"+X.id,li=0,lo=[],la=null;
+function lload(){var s=ld(AK,null),ob=function(v){return v&&typeof v=="object"?v:{}};s=ob(s);return {on:s.on?1:0,a:ob(s.a),o:ob(s.o)}}
+function isOrd(o,q){return Array.isArray(o)&&o.length==q.options.length&&q.options.every(function(_,i){return o.indexOf(i)>=0})}
+function chosen(q){var a=LS.a[q.n];return typeof a=="number"&&q.options[a]!==undefined?a:null}
+function lstat(){var ok=0,bad=0;Q.forEach(function(q){var a=chosen(q);if(a===null)return;if(a===q.correct)ok++;else bad++});
+$("lst").textContent="Düz: "+ok+" · Səhv: "+bad+" · Cavablanıb: "+(ok+bad)+" / "+Q.length+(ok+bad==Q.length?" · Tamamlandı":"")}
+function lpaint(q){Array.prototype.forEach.call($("lopts").children,function(c,j){if(lo[j]===q.correct)c.classList.add("ok");else if(lo[j]===la)c.classList.add("bad")});lstat()}
+function lshow(){show(["learn"]);setTop("Bütün suallar: "+cur.title);LS=lload();LS.on=1;li=Math.min(Math.max(Math.floor(+ld(LK,0))||0,0),Q.length-1);lrender()}
+function lrender(){var q=Q[li];sv(LK,li);la=null;lo=LS.o[q.n];if(!isOrd(lo,q))lo=LS.o[q.n]=sh(q.options.map(function(_,i){return i}));sv(AK,LS);
+$("lnum").textContent=(li+1)+" / "+Q.length;$("lqt").textContent=q.q;
 var box=$("lopts");box.textContent="";
 lo.forEach(function(oi,k){var b=document.createElement("button");b.className="o";
 var s=document.createElement("b");s.textContent=L[k]+".";var t=document.createElement("span");t.textContent=q.options[oi];
-b.appendChild(s);b.appendChild(t);b.onclick=function(){if(la!==null)return;la=oi;
-if(oi===q.correct){lok++;rec(true)}else{lbad++;rec(false)}
-Array.prototype.forEach.call(box.children,function(c,j){if(lo[j]===q.correct)c.classList.add("ok");else if(lo[j]===oi)c.classList.add("bad")});
-$("lst").textContent="Düz: "+lok+" · Səhv: "+lbad};box.appendChild(b)});
+b.appendChild(s);b.appendChild(t);b.onclick=function(){if(la!==null)return;la=oi;LS.a[q.n]=oi;sv(AK,LS);
+rec(oi===q.correct);
+lpaint(q)};box.appendChild(b)});
+la=chosen(q);if(la!==null)lpaint(q);else lstat();
 $("lprev").disabled=li==0;$("lnext").disabled=li==Q.length-1;window.scrollTo(0,0)}
-$("lrb").onclick=lshow;$("lhome").onclick=startView;
+$("lrb").onclick=lshow;$("lhome").onclick=function(){LS.on=0;sv(AK,LS);startView()};
+$("lrs").onclick=function(){ask("Bütün cavablar silinsin və əvvəldən başlanılsın?",function(){LS={on:1,a:{},o:{}};li=0;lrender()},"Yenidən başla")};
 $("lprev").onclick=function(){if(li>0){li--;lrender()}};
 $("lnext").onclick=function(){if(li<Q.length-1){li++;lrender()}};
 $("ljb").onclick=function(){var n=parseInt($("ljn").value,10);if(n>=1&&n<=Q.length){li=n-1;$("ljn").value="";lrender()}};
