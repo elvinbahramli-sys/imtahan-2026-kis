@@ -228,12 +228,15 @@ $("lprev").onclick=function(){if(li>0){li--;lrender()}};
 $("lnext").onclick=function(){if(li<Q.length-1){li++;lrender()}};
 $("ljb").onclick=function(){var n=parseInt($("ljn").value,10);if(n>=1&&n<=Q.length){li=n-1;$("ljn").value="";lrender()}};
 var QK="qisa_"+X.id,QS;
-var QP=[17,91,98,101,44,10,53,160,169,36,117,200,139,13,30,82,23];
+var QP=[17,91,98,101,53,160,169,117];
+var QX=[4,5,7,8,9,18,28,31,39,53,69,92,106,112,113,116,117,118,122,123,125,128,131,140,141,143,147,150,151,155,160,165,166,169,178,181,182,184,187,189,190,195,196,198,199];
 function qshort(q){return q.q.length<=110&&!/uyğunlu|uyğunlaşdır/i.test(q.q)&&!/(^|[\s:;])\d\s*[.)]\s*\D/.test(q.q)&&q.options.every(function(o){return o.length<=60&&!/^\s*\d+\s*[,;]\s*\d|\d\s*-\s*[a-eə]\b/i.test(o)})}
-var QL=window.BANK.filter(qshort);
+var QL=window.BANK.filter(function(q){return QX.indexOf(q.n)>=0||qshort(q)});
 function qget(n){return QL.filter(function(q){return q.n==n})[0]}
-function qmk(ids){var o={};ids.forEach(function(n){o[n]=sh(qget(n).options.map(function(_,i){return i}))});QS={ids:ids,ord:o,a:{},i:0};sv(QK,QS);qrender()}
-function qfresh(){var first=QP.filter(qget);qmk(first.concat(sh(QL.map(function(q){return q.n}).filter(function(n){return first.indexOf(n)<0}))))}
+function qmk(ids){var o={};ids.forEach(function(n){o[n]=sh(qget(n).options.map(function(_,i){return i}))});QS={ids:ids,ord:o,a:{},i:0,v:2};sv(QK,QS);qrender()}
+function qsort(ns){var first=QP.filter(function(n){return ns.indexOf(n)>=0});return first.concat(sh(ns.filter(function(n){return first.indexOf(n)<0})))}
+function qfresh(){qmk(qsort(QL.map(function(q){return q.n})))}
+function qupgrade(){if(QS.v)return;qsort(QX.filter(function(n){return QS.ids.indexOf(n)<0})).forEach(function(n){QS.ids.push(n);QS.ord[n]=sh(qget(n).options.map(function(_,i){return i}))});QS.v=2;sv(QK,QS)}
 function qwrong(){return QS.ids.filter(function(n){return QS.a[n]!==qget(n).correct})}
 function qstat(){var k=Object.keys(QS.a).length,b=QS.ids.filter(function(n){return n in QS.a&&QS.a[n]!==qget(n).correct}).length;$("qst").textContent="Düz: "+(k-b)+" · Səhv: "+b}
 function qrender(){var end=QS.i>=QS.ids.length;$("qcard").classList.toggle("hide",end);$("qend").classList.toggle("hide",!end);qstat();window.scrollTo(0,0);
@@ -246,7 +249,7 @@ qpaint()}
 function qpaint(){var n=QS.ids[QS.i],a=QS.a[n],done=n in QS.a;$("qnext").classList.toggle("hide",!done);$("qnext").textContent=QS.i==QS.ids.length-1?"Nəticə":"Növbəti";
 if(done)Array.prototype.forEach.call($("qopts").children,function(c,j){var oi=QS.ord[n][j];if(oi===qget(n).correct)c.classList.add("ok");else if(oi===a)c.classList.add("bad")})}
 $("qsb").textContent="Qısa suallar ("+QL.length+")";
-$("qsb").onclick=function(){show(["qisa"]);setTop("Qısa suallar: "+cur.title);QS=ld(QK,null);if(QS&&QS.ids&&QS.ids.every(qget))qrender();else qfresh()};
+$("qsb").onclick=function(){show(["qisa"]);setTop("Qısa suallar: "+cur.title);QS=ld(QK,null);if(QS&&QS.ids&&QS.ids.every(qget)){qupgrade();qrender()}else qfresh()};
 $("qhome").onclick=function(){startView()};
 $("qnext").onclick=function(){QS.i++;sv(QK,QS);qrender()};
 $("qerr").onclick=function(){qmk(sh(qwrong()))};
