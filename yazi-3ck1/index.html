@@ -77,6 +77,7 @@ input[type=checkbox]{accent-color:var(--band);width:20px;height:20px}
 <button class="m p ex" id="exb"></button>
 <div class="sub" id="sub"></div>
 <button class="m ex" id="lrb">Bütün suallar</button>
+<button class="m ex" id="qsb">Qısa suallar</button>
 <div id="hist" class="s"></div>
 </div>
 <div id="dlg" class="hide"><div class="card"><div id="dtx" class="q"></div><div class="g"><button class="p" id="dyes"></button><button id="dno"></button></div></div></div>
@@ -94,6 +95,13 @@ input[type=checkbox]{accent-color:var(--band);width:20px;height:20px}
 <div class="g"><button id="lprev">Əvvəlki</button><button id="lnext" class="p">Növbəti</button></div>
 <div class="g"><input type="number" id="ljn" min="1" placeholder="№" inputmode="numeric"><button id="ljb">Suala keç</button></div></div>
 <button class="m" id="lrs">Yenidən başla</button>
+</div>
+<div id="qisa" class="hide">
+<div class="top"><button class="back" id="qhome">Ana səhifə</button><span id="qst"></span></div>
+<div class="card" id="qcard"><div class="n" id="qnum"></div><div class="q" id="qqt"></div><div id="qopts"></div>
+<button class="m p ex hide" id="qnext">Növbəti</button></div>
+<div class="card hide" id="qend"><div class="big" id="qsc"></div><div class="s" id="qinfo" style="text-align:center"></div>
+<button class="m p ex" id="qerr">Yalnız səhvləri təkrarla</button><button class="m ex" id="qnew">Yenidən başla</button></div>
 </div>
 <div id="exres" class="hide"><div class="card">
 <div class="s" id="escl" style="text-align:center"></div><div class="big" id="esc"></div>
@@ -120,7 +128,7 @@ function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.r
 function pad(n){return ("00"+n).slice(-3)}
 function fmt(s){s=Math.max(0,s);var m=Math.floor(s/60),c=s%60;return ("0"+m).slice(-2)+":"+("0"+c).slice(-2)}
 function XK(id){return "exam_"+id}function HK(id){return "hist_"+id}
-function show(ids){["ldg","start","exam","exres","learn"].forEach(function(i){$(i).classList.toggle("hide",ids.indexOf(i)<0)})}
+function show(ids){["ldg","start","exam","exres","learn","qisa"].forEach(function(i){$(i).classList.toggle("hide",ids.indexOf(i)<0)})}
 function setTop(title){$("h1").textContent=title}
 function stop(){clearInterval(tid);$("dlg").classList.add("hide");if(E){E=null}}
 function loadBank(x){return Promise.resolve(window.BANK)}
@@ -219,5 +227,29 @@ $("lrs").onclick=function(){ask("Bütün cavablar silinsin və əvvəldən başl
 $("lprev").onclick=function(){if(li>0){li--;lrender()}};
 $("lnext").onclick=function(){if(li<Q.length-1){li++;lrender()}};
 $("ljb").onclick=function(){var n=parseInt($("ljn").value,10);if(n>=1&&n<=Q.length){li=n-1;$("ljn").value="";lrender()}};
+var QK="qisa_"+X.id,QS;
+var QP=[17,91,98,101,44,10,53,160,169,36,117,200,139,13,30,82,23];
+function qshort(q){return q.q.length<=110&&!/uyğunlu|uyğunlaşdır/i.test(q.q)&&!/(^|[\s:;])\d\s*[.)]\s*\D/.test(q.q)&&q.options.every(function(o){return o.length<=60&&!/^\s*\d+\s*[,;]\s*\d|\d\s*-\s*[a-eə]\b/i.test(o)})}
+var QL=window.BANK.filter(qshort);
+function qget(n){return QL.filter(function(q){return q.n==n})[0]}
+function qmk(ids){var o={};ids.forEach(function(n){o[n]=sh(qget(n).options.map(function(_,i){return i}))});QS={ids:ids,ord:o,a:{},i:0};sv(QK,QS);qrender()}
+function qfresh(){var first=QP.filter(qget);qmk(first.concat(sh(QL.map(function(q){return q.n}).filter(function(n){return first.indexOf(n)<0}))))}
+function qwrong(){return QS.ids.filter(function(n){return QS.a[n]!==qget(n).correct})}
+function qstat(){var k=Object.keys(QS.a).length,b=QS.ids.filter(function(n){return n in QS.a&&QS.a[n]!==qget(n).correct}).length;$("qst").textContent="Düz: "+(k-b)+" · Səhv: "+b}
+function qrender(){var end=QS.i>=QS.ids.length;$("qcard").classList.toggle("hide",end);$("qend").classList.toggle("hide",!end);qstat();window.scrollTo(0,0);
+if(end){var w=qwrong().length,t=QS.ids.length;$("qsc").textContent="Düz "+(t-w)+" / "+t;$("qinfo").textContent=w?"Səhv: "+w:"Səhv yoxdur!";$("qerr").classList.toggle("hide",!w);return}
+var n=QS.ids[QS.i],q=qget(n),box=$("qopts");$("qnum").textContent=(QS.i+1)+" / "+QS.ids.length;$("qqt").textContent=q.q;box.textContent="";
+QS.ord[n].forEach(function(oi,k){var b=document.createElement("button");b.className="o";
+var s=document.createElement("b");s.textContent=L[k]+".";var t=document.createElement("span");t.textContent=q.options[oi];
+b.appendChild(s);b.appendChild(t);b.onclick=function(){if(n in QS.a)return;QS.a[n]=oi;sv(QK,QS);qpaint();qstat()};box.appendChild(b)});
+qpaint()}
+function qpaint(){var n=QS.ids[QS.i],a=QS.a[n],done=n in QS.a;$("qnext").classList.toggle("hide",!done);$("qnext").textContent=QS.i==QS.ids.length-1?"Nəticə":"Növbəti";
+if(done)Array.prototype.forEach.call($("qopts").children,function(c,j){var oi=QS.ord[n][j];if(oi===qget(n).correct)c.classList.add("ok");else if(oi===a)c.classList.add("bad")})}
+$("qsb").textContent="Qısa suallar ("+QL.length+")";
+$("qsb").onclick=function(){show(["qisa"]);setTop("Qısa suallar: "+cur.title);QS=ld(QK,null);if(QS&&QS.ids&&QS.ids.every(qget))qrender();else qfresh()};
+$("qhome").onclick=function(){startView()};
+$("qnext").onclick=function(){QS.i++;sv(QK,QS);qrender()};
+$("qerr").onclick=function(){qmk(sh(qwrong()))};
+$("qnew").onclick=qfresh;
 route();
 </script></body></html>
