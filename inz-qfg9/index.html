@@ -106,7 +106,7 @@ input[type=checkbox]{accent-color:var(--band);width:20px;height:20px}
 <div class="top"><button class="back" id="uhome">Ana səhifə</button><button class="back hide" id="ulist">Bloklar</button><span id="ust"></span></div>
 <div class="card" id="ublk"><div class="s" id="urule"></div><div id="ubs"></div></div>
 <div class="card hide" id="ucard"><div class="n" id="unum"></div> <span class="s hide" id="uart">süni variantlar</span><div class="q" id="uqt"></div><div id="uopts"></div>
-<button class="m p ex hide" id="unext">Növbəti</button></div>
+<button class="m p ex hide" id="unext">Növbəti</button><div style="display:flex;gap:10px"><button class="m ex" id="uprev" style="flex:1">← Geri</button><button class="m ex" id="ufwd" style="flex:1">İrəli →</button></div></div>
 <div class="card hide" id="uend"><div class="big" id="usc"></div><div class="big" id="uv"></div><div class="s" id="uinfo" style="text-align:center"></div>
 <button class="m p ex" id="unb">Növbəti blok</button><button class="m ex" id="uerr">Yalnız səhvləri təkrarla</button><button class="m ex" id="unew">Bloku yenidən keç</button></div>
 </div>
@@ -330,14 +330,18 @@ V.ord[n].forEach(function(oi,k){var e=document.createElement("button");e.classNa
 e.onclick=function(){if(n in V.a)return;V.a[n]=oi;if(R.r&&oi===q.correct){R.fix=R.fix||{};R.fix[n]=1}
 if(!R.r&&Object.keys(R.a).length==R.ids.length){var ok=R.ids.length-ucnt(R);if(ok>=uneed(ub))US.pass[ub]=Math.max(US.pass[ub]||0,ok)}
 usave();upaint();ustat()};box.appendChild(e)});upaint()}
-function upaint(){var R=US.run[ub],V=R.r||R,n=V.ids[V.i],done=n in V.a;$("unext").classList.toggle("hide",!done);$("unext").textContent=V.i<V.ids.length-1?"Növbəti":R.r&&!US.pass[ub]&&!uerrs().length?"Bloku yenidən keç":"Nəticə";
+function upaint(){var R=US.run[ub],V=R.r||R,n=V.ids[V.i],done=n in V.a;$("unext").classList.toggle("hide",!done);var h=ufree(V);$("unext").textContent=h.length?(unx(V)>V.i?"Növbəti":"Cavabsız suallara qayıt ("+h.length+")"):R.r&&!US.pass[ub]&&!uerrs().length?"Bloku yenidən keç":"Nəticə";$("uprev").disabled=V.i<1;$("ufwd").disabled=V.i>=V.ids.length-1;
 if(done)Array.prototype.forEach.call($("uopts").children,function(c,j){var oi=V.ord[n][j];if(oi===uq(n).correct)c.classList.add("ok");else if(oi===V.a[n])c.classList.add("bad")})}
 function uend(){var R=US.run[ub],t=R.ids.length,ok=t-ucnt(R),p=ok>=uneed(ub),e=uerrs().length;upane("uend");
 $("usc").textContent="Düz "+ok+" / "+t;$("uv").textContent=p?"KEÇDİ":"KEÇMƏDİ";$("uv").className="big "+(p?"pass":"fail");
 $("uinfo").textContent=p?(ub+1<UN?"Növbəti blok açıqdır: "+uname(ub+1):"Bütün bloklar bitdi!"):US.pass[ub]?"Bu blok əvvəl keçilib, növbəti blok açıq qalır.":"Keçmək üçün ən azı "+uneed(ub)+" düzgün cavab lazımdır. "+(e?"Əvvəlcə səhvləri təkrarlayın, sonra blok yenidən veriləcək.":"Bloku yenidən keçin.");$("uerr").classList.toggle("p",!US.pass[ub]);$("unew").classList.toggle("p",!US.pass[ub]&&!e);
 $("unb").classList.toggle("hide",!(US.pass[ub]&&ub+1<UN));$("uerr").classList.toggle("hide",!e);$("uerr").textContent="Yalnız səhvləri təkrarla ("+e+")"}
 $("uqb").onclick=function(){umode(0)};$("uqm").onclick=function(){umode(1)};$("uhome").onclick=function(){startView()};$("ulist").onclick=function(){ulist()};
-$("unext").onclick=function(){var R=US.run[ub];(R.r||R).i++;usave();urender()};
+function ufree(V){return V.ids.filter(function(n){return !(n in V.a)})}
+function unx(V){var h=ufree(V),k=h.filter(function(n){return V.ids.indexOf(n)>V.i});return V.ids.indexOf(k.length?k[0]:h[0])}
+function ugo(d){var R=US.run[ub],V=R.r||R,j=V.i+d;if(j<0||j>=V.ids.length)return;V.i=j;usave();urender()}
+$("uprev").onclick=function(){ugo(-1)};$("ufwd").onclick=function(){ugo(1)};
+$("unext").onclick=function(){var R=US.run[ub],V=R.r||R,h=ufree(V);V.i=h.length?unx(V):V.ids.length;usave();urender()};
 $("unb").onclick=function(){ustart(ub+1)};
 $("uerr").onclick=function(){US.run[ub].r=umk(uerrs());usave();urender()};
 $("unew").onclick=function(){ufresh(ub);usave();urender()};
