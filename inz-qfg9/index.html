@@ -880,46 +880,4 @@ else if(on("exam")){five();erender()}
 else if(on("learn"))lstat();
 sync();
 })();
-</script><!-- autofit -->
-<style>
-body.mz .w{max-width:1200px!important;padding:max(4px,env(safe-area-inset-top)) 16px 80px!important}
-body.mz h1{font-size:15px!important;line-height:20px!important;margin:0 0 4px!important;min-height:0!important;padding:0!important}
-body.mz h1::before,body.mz h1::after{display:none!important}
-body.mz #sc-court,body.mz #scene svg.br,body.mz #scene svg.col{display:none!important}
-body.mz #qisa{position:relative}
-body.mz #qisa>.top{margin:0 0 8px;min-height:44px}
-body.mz #qisa>.top button{min-height:44px;padding-top:4px;padding-bottom:4px}
-body.mz #qfx{position:absolute;top:-24px;right:2px;margin:0!important;font-size:13px;line-height:20px;pointer-events:none}
-body.mz #qcard{padding:10px 14px 14px;margin:0}
-body.mz #qcard>.n,body.mz #qcard>.art{display:inline-block;vertical-align:middle;line-height:22px;padding-top:0;padding-bottom:0;margin:0 10px 0 0!important}
-body.mz #qcard>.q{font-size:var(--mzq)!important;line-height:1.32;margin:6px 0 4px}
-body.mz #qcard .o{font-size:var(--mzo)!important;line-height:1.3;margin:6px 0 0;padding:6px 46px 6px 12px;min-height:44px}
-body.mz #qcard .o::after{position:absolute;right:12px;top:50%;margin-top:-12px}
-body.mz #qisa>.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:1200px;margin:0 auto;padding:8px 16px calc(8px + env(safe-area-inset-bottom));display:flex;gap:10px;background:var(--bg);border:0;border-radius:0;box-shadow:none}
-body.mz #qisa>.nav button{flex:1;min-width:0;min-height:48px;margin:0}
-body.mz #qisa>.nav.hide{display:none!important}
-</style>
-<script>
-(function(){
-var IPAD="(pointer:coarse) and (min-width:700px) and (min-height:600px) and (max-width:1400px) and (max-height:1400px)",b=document.body;
-function el(i){return document.getElementById(i)}
-/* one size for the whole section on a given screen, chosen so the longest question fits */
-function base(w,h){return w>h?(h<=660?15:h<=700?16:h<=720?17:h<=800?18:19):(w<760?16:w<800?18.5:19)}
-function fit(){
-var card=el("qcard"),on=matchMedia(IPAD).matches&&card.getClientRects().length>0&&/^(ezber_|rev_ez_)/.test(QK||"");
-b.classList.toggle("mz",on);if(!on)return;
-var y=scrollY,s=base(innerWidth,innerHeight),nav=document.querySelector("#qisa>.nav");
-function set(){b.style.setProperty("--mzo",s+"px");b.style.setProperty("--mzq",(s+2)+"px")}
-set();
-/* safety net for screen sizes between the measured ones */
-while(s>14&&nav&&card.getBoundingClientRect().bottom+scrollY>nav.getBoundingClientRect().top-4){s-=.5;set()}
-if(scrollY!==y)scrollTo(0,y)}
-var mo=new MutationObserver(fit);
-mo.observe(document.querySelector("main"),{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
-mo.observe(b,{attributes:true,attributeFilter:["data-v"]});
-addEventListener("resize",fit);addEventListener("orientationchange",function(){setTimeout(fit,300)});
-if(document.fonts)document.fonts.ready.then(fit);
-fit()})();
-</script>
-<!-- /autofit -->
-</body></html>
+</script></body></html>
