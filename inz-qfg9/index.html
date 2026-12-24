@@ -368,6 +368,9 @@ body .err>div.st{font-size:.9375rem;margin:0 0 6px}
 .quit{float:right;min-height:36px;padding:2px 10px;margin:-6px -4px 4px 8px;font-size:.8125rem;font-weight:500;color:var(--soft);background:none;border:0;box-shadow:none;text-decoration:underline}
 .low{display:none;text-align:center;font-weight:800;font-size:.875rem;color:var(--bad);padding:4px 0 0}
 .stick.five .low{display:block}.stick.five{border-bottom:2px solid var(--bad)}
+button.rst,#start .tile button.rst{display:block;width:auto;min-height:44px;margin:8px 0 0 auto;padding:6px 16px;font-size:.8125rem;font-weight:600;background:transparent;border:1px solid #e05a55;border-radius:999px;color:#ff8a80}
+button.rst.hide,#start .tile button.rst.hide{display:none}
+.rst+.m{margin-top:20px!important}
 .prog{margin:2px 4px 0;font-size:.8125rem;text-align:center;color:#fbda8a}
 .go2{display:block;width:100%;margin:10px 0 0;min-height:44px;font-size:var(--f1);border-radius:999px}
 .secs b{display:block;margin:12px 0 2px;font-size:.9375rem}
@@ -498,7 +501,7 @@ if(a==null){var u=document.createElement("div");u.className="s";u.textContent=T(
 box.appendChild(d)})}
 function SK(id){return "stat_"+id}
 function srec(m,ok){var k="sect_"+X.id,s=ld(k,{}),x=s[m]||[0,0];x[ok?0:1]++;s[m]=x;sv(k,s)}function rec(ok){var s=ld(SK(cur.id),{ok:0,bad:0,days:{}});var d=new Date().toISOString().slice(0,10);var x=s.days[d]||[0,0];if(ok){s.ok++;x[0]++}else{s.bad++;x[1]++}s.days[d]=x;sv(SK(cur.id),s)}
-function renderStats(hd){var s=ld(SK(cur.id),{ok:0,bad:0,days:{}});var w=document.createElement("div");w.className="card";var b=document.createElement("b");b.textContent="Statistika";w.appendChild(b);var tot=s.ok+s.bad;var l=document.createElement("div");l.className="h";l.textContent="\u00dcmumi: D\u00fcz "+s.ok+" \u00b7 S\u0259hv "+s.bad+" ("+(tot?Math.round(s.ok/tot*100):0)+"% d\u00fcz)";w.appendChild(l);Object.keys(s.days).sort().reverse().slice(0,14).forEach(function(k){var r=document.createElement("div");r.className="h";r.textContent=k+" \u2014 D\u00fcz "+s.days[k][0]+" \u00b7 S\u0259hv "+s.days[k][1];w.appendChild(r)});var bt=document.createElement("button");bt.textContent="Tarix\u00e7\u0259ni s\u0131f\u0131rla";bt.onclick=function(){ask("B\u00fct\u00fcn statistika v\u0259 tarix\u00e7\u0259 silinsin?",function(){rm(SK(cur.id));rm("sect_"+X.id);rm(HK(cur.id));startView()},"Sil")};w.appendChild(bt);hd.insertBefore(w,hd.firstChild)}
+function renderStats(hd){var s=ld(SK(cur.id),{ok:0,bad:0,days:{}});var w=document.createElement("div");w.className="card";var b=document.createElement("b");b.textContent="Statistika";w.appendChild(b);var tot=s.ok+s.bad;var l=document.createElement("div");l.className="h";l.textContent="\u00dcmumi: D\u00fcz "+s.ok+" \u00b7 S\u0259hv "+s.bad+" ("+(tot?Math.round(s.ok/tot*100):0)+"% d\u00fcz)";w.appendChild(l);Object.keys(s.days).sort().reverse().slice(0,14).forEach(function(k){var r=document.createElement("div");r.className="h";r.textContent=k+" \u2014 D\u00fcz "+s.days[k][0]+" \u00b7 S\u0259hv "+s.days[k][1];w.appendChild(r)});var bt=document.createElement("button");bt.textContent="Ümumi statistikanı sil";if(!tot)bt.className="hide";bt.onclick=function(){ask("İmtahan və Bütün suallar üzrə ümumi statistika silinsin? Bölmələrin tarixçəsi qalacaq.",function(){rm(SK(cur.id));startView()},"Sil")};w.appendChild(bt);hd.insertBefore(w,hd.firstChild)}
 function esave(){sv(XK(cur.id),E)}
 function qOf(n){return Q.filter(function(q){return q.n==n})[0]}
 function doStart(){E={ids:sh(Q).slice(0,cur.count).map(function(q){return q.n}),ord:{},ans:{},i:0,t0:Date.now(),end:Date.now()+cur.minutes*60000};
@@ -837,10 +840,15 @@ s=ld((m=="qisa"?"qisa_":"ezber_")+X.id,null);var f=m=="ez"?qfx(s):"";return "Cav
 var progs={};SECT.forEach(function(x){var w=$(x[2]).nextElementSibling,p=el("p","prog");w.parentNode.insertBefore(p,w.nextSibling);progs[x[0]]=p});
 var go=el("button","go2 hide");go.id="resume";$("exb").parentNode.insertBefore(go,$("exb").nextSibling);
 var LAST="last_"+X.id;
-function home2(){SECT.forEach(function(x){var t=prog(x[0]);progs[x[0]].textContent=t;progs[x[0]].classList.toggle("hide",!t)});
+function home2(){SECT.forEach(function(x){var t=prog(x[0]);progs[x[0]].textContent=t;progs[x[0]].classList.toggle("hide",!t);if(rsts[x[0]])rsts[x[0]].classList.toggle("hide",!used(x[0]))});
 var st=ld("sect_"+X.id,{}),card=$("hist").querySelector(".card");if(card&&!card.querySelector(".secs")){var box=el("div","secs");box.appendChild(el("b",null,"Bölmələr üzrə (yeni hesab)"));SECT.forEach(function(x){var v=st[x[0]]||[0,0];box.appendChild(el("div","h",x[1]+": Düz "+v[0]+" · Səhv "+v[1]))});card.insertBefore(box,card.querySelector("button"));
 var sum=card.querySelector(".h");sum.textContent=sum.textContent.replace("Ümumi:","İmtahan və Bütün suallar:")}
 var l=ld(LAST,null),x=l&&SECT.filter(function(s){return s[0]==l.m})[0];go.classList.toggle("hide",!x||l.m=="exam");if(x)go.textContent="Davam et: "+x[1]+(l.m.indexOf("quest")==0?" · Blok "+(l.b+1):"")}
+var KEYS={exam:[XK(X.id),HK(X.id)],learn:[AK,LK,RK("learn")],tam:["tam_"+X.id,RK("tam")],quest:["quest2_"+X.id],quest253:["quest253b_"+X.id],qisa:["qisa_"+X.id],ez:["ezber_"+X.id]};
+function used(m){var v=ld("sect_"+X.id,{})[m];if(v&&(v[0]||v[1]))return true;if(m=="exam")return !!ld(XK(X.id),null)||ld(HK(X.id),[]).length>0;var d=ld(KEYS[m][0],null);if(!d)return false;
+if(m=="quest"||m=="quest253")return n(d.pass)>0||Object.keys(d.run||{}).some(function(b){return n(d.run[b].a)>0});return n(d.a)>0||!!d.r}
+function wipe(m){KEYS[m].forEach(rm);var k="sect_"+X.id,t=ld(k,{});if(t[m]){delete t[m];sv(k,t)}var l=ld(LAST,null);if(l&&l.m==m)rm(LAST);startView()}
+var rsts={};SECT.forEach(function(x){var p=progs[x[0]],r=el("button","rst hide","Tarixçəni sıfırla");r.id="rst-"+x[0];r.setAttribute("aria-label",x[1]+": "+r.textContent);r.onclick=function(){ask("«"+x[1]+"» bölməsinin tarixçəsi silinsin?",function(){wipe(x[0])},"Sil")};p.parentNode.insertBefore(r,p.nextSibling);rsts[x[0]]=r});
 go.onclick=function(){var l=ld(LAST,null);if(!l)return;if(l.m=="learn")lshow();else if(l.m=="tam")topen();else if(l.m=="qisa")$("qsb").click();else if(l.m=="ez")$("ezb").click();else{umode(l.m=="quest"?0:1);ustart(l.b)}};
 function track(){var m=null,b;if(on("exam"))m="exam";else if(on("learn"))m="learn";else if(on("tam"))m="tam";else if(on("quest")&&on("ucard")){m=UM?"quest253":"quest";b=ub}else if(on("qisa")&&!RV)m=QK.indexOf("ezber_")==0?"ez":"qisa";if(m)sv(LAST,{m:m,b:b})}
 var tmo=new MutationObserver(track);["exam","learn","tam","quest","ucard","qisa"].forEach(function(i){tmo.observe($(i),{attributes:true,attributeFilter:["class"]})});
