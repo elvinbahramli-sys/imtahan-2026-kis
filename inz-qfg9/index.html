@@ -318,7 +318,7 @@ body[data-v=exam] .w{padding-top:0}
 .nav{display:flex;gap:10px;margin:0 0 14px}
 .nav button{flex:1;margin:0;min-height:52px;font-size:var(--f2)}
 #ucard.hide~.nav,#qcard.hide~.nav{display:none}
-@media(max-width:767px){.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid #edb23c59}
+@media(max-width:767px){.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;pointer-events:auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid #edb23c59}
 body[data-v=exam] .w,body[data-v=tam] .w,body[data-v=quest] .w{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 body[data-v=exam] #efin{margin-bottom:8px}}
 .find{margin:0 0 12px}.find input{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid #edb23c59;border-radius:var(--r1);min-height:48px;padding:10px 14px}
@@ -840,7 +840,7 @@ s=ld((m=="qisa"?"qisa_":"ezber_")+X.id,null);var f=m=="ez"?qfx(s):"";return "Cav
 var progs={};SECT.forEach(function(x){var w=$(x[2]).nextElementSibling,p=el("p","prog");w.parentNode.insertBefore(p,w.nextSibling);progs[x[0]]=p});
 var go=el("button","go2 hide");go.id="resume";$("exb").parentNode.insertBefore(go,$("exb").nextSibling);
 var LAST="last_"+X.id;
-function home2(){SECT.forEach(function(x){var t=prog(x[0]);progs[x[0]].textContent=t;progs[x[0]].classList.toggle("hide",!t);if(rsts[x[0]])rsts[x[0]].classList.toggle("hide",!used(x[0]))});
+function home2(){SECT.forEach(function(x){var t=prog(x[0]);progs[x[0]].textContent=t;progs[x[0]].classList.toggle("hide",!t);if(rsts[x[0]])rsts[x[0]].disabled=!used(x[0])});
 var st=ld("sect_"+X.id,{}),card=$("hist").querySelector(".card");if(card&&!card.querySelector(".secs")){var box=el("div","secs");box.appendChild(el("b",null,"Bölmələr üzrə (yeni hesab)"));SECT.forEach(function(x){var v=st[x[0]]||[0,0];box.appendChild(el("div","h",x[1]+": Düz "+v[0]+" · Səhv "+v[1]))});card.insertBefore(box,card.querySelector("button"));
 var sum=card.querySelector(".h");sum.textContent=sum.textContent.replace("Ümumi:","İmtahan və Bütün suallar:")}
 var l=ld(LAST,null),x=l&&SECT.filter(function(s){return s[0]==l.m})[0];go.classList.toggle("hide",!x||l.m=="exam");if(x)go.textContent="Davam et: "+x[1]+(l.m.indexOf("quest")==0?" · Blok "+(l.b+1):"")}
@@ -848,7 +848,11 @@ var KEYS={exam:[XK(X.id),HK(X.id)],learn:[AK,LK,RK("learn")],tam:["tam_"+X.id,RK
 function used(m){var v=ld("sect_"+X.id,{})[m];if(v&&(v[0]||v[1]))return true;if(m=="exam")return !!ld(XK(X.id),null)||ld(HK(X.id),[]).length>0;var d=ld(KEYS[m][0],null);if(!d)return false;
 if(m=="quest"||m=="quest253")return n(d.pass)>0||Object.keys(d.run||{}).some(function(b){return n(d.run[b].a)>0});return n(d.a)>0||!!d.r}
 function wipe(m){KEYS[m].forEach(rm);var k="sect_"+X.id,t=ld(k,{});if(t[m]){delete t[m];sv(k,t)}var l=ld(LAST,null);if(l&&l.m==m)rm(LAST);startView()}
-var rsts={};SECT.forEach(function(x){var p=progs[x[0]],r=el("button","rst hide","Tarixçəni sıfırla");r.id="rst-"+x[0];r.setAttribute("aria-label",x[1]+": "+r.textContent);r.onclick=function(){ask("«"+x[1]+"» bölməsinin tarixçəsi silinsin?",function(){wipe(x[0])},"Sil")};p.parentNode.insertBefore(r,p.nextSibling);rsts[x[0]]=r});
+var rsts={};SECT.forEach(function(x){var p=progs[x[0]],r=el("button","rst","Tarixçəni sıfırla");r.id="rst-"+x[0];r.setAttribute("aria-label",x[1]+": "+r.textContent);r.onclick=function(){ask("«"+x[1]+"» bölməsinin tarixçəsi silinsin?",function(){wipe(x[0])},"Sil")};p.parentNode.insertBefore(r,p.nextSibling);rsts[x[0]]=r});
+/* the same reset inside both quests, under the list of blocks */
+var urst=el("button","rst","Tarixçəni sıfırla"),ulist0=ulist;urst.id="urst";$("ublk").appendChild(urst);
+ulist=function(){ulist0();urst.disabled=!used(UM?"quest253":"quest")};
+urst.onclick=function(){ask("«"+UT+"» bölməsinin tarixçəsi silinsin?",function(){wipe(UM?"quest253":"quest");umode(UM)},"Sil")};
 go.onclick=function(){var l=ld(LAST,null);if(!l)return;if(l.m=="learn")lshow();else if(l.m=="tam")topen();else if(l.m=="qisa")$("qsb").click();else if(l.m=="ez")$("ezb").click();else{umode(l.m=="quest"?0:1);ustart(l.b)}};
 function track(){var m=null,b;if(on("exam"))m="exam";else if(on("learn"))m="learn";else if(on("tam"))m="tam";else if(on("quest")&&on("ucard")){m=UM?"quest253":"quest";b=ub}else if(on("qisa")&&!RV)m=QK.indexOf("ezber_")==0?"ez":"qisa";if(m)sv(LAST,{m:m,b:b})}
 var tmo=new MutationObserver(track);["exam","learn","tam","quest","ucard","qisa"].forEach(function(i){tmo.observe($(i),{attributes:true,attributeFilter:["class"]})});
