@@ -412,7 +412,7 @@ body[data-v=exres] h1{text-align:center}
 </div>
 <div class="tile"><button class="m ex" id="uqb">Quest</button><span class="vit" id="vit0"></span><button class="m ex" id="uqm">Quest (253)</button><span class="vit" id="vit1"></span></div>
 <div class="tile"><button class="m ex" id="lrb">Bütün suallar</button><button class="m ex" id="tmb">Tam baza</button></div>
-<div class="tile"><button class="m ex" id="qsb">Qısa suallar</button><button class="m ex" id="ezb">Minimal əzbər</button></div>
+<div class="tile"><button class="m ex" id="qsb">Qısa suallar</button><button class="m ex" id="qxb">Qısa suallar: İmtahan</button><button class="m ex" id="ezb">Minimal əzbər</button></div>
 <div id="hist" class="s"></div>
 </div>
 <div id="dlg" class="hide"><div class="card"><div id="dtx" class="q"></div><div class="g"><button class="p" id="dyes"></button><button id="dno"></button></div></div></div>
@@ -476,7 +476,11 @@ function rm(k){try{localStorage.removeItem(k)}catch(e){}}
 function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function pad(n){return ("00"+n).slice(-3)}
 function fmt(s){s=Math.max(0,s);var m=Math.floor(s/60),c=s%60;return ("0"+m).slice(-2)+":"+("0"+c).slice(-2)}
-function XK(id){return "exam_"+id}function HK(id){return "hist_"+id}
+var XM="";function XK(id){return "exam_"+XM+id}function HK(id){return "hist_"+XM+id}
+/* the short-questions exam: every question of the section, passed from 90% */
+function xneed(){return XM?Math.ceil(QX.length*.9):cur.pass}
+function xpct(ok,tot,m){return m?Math.floor(ok/tot*100):Math.round(ok/tot*100)}
+function xname(){return XM?"Qısa suallar · İmtahan: "+cur.title:T("exam")+cur.title}
 function show(ids){["ldg","start","exam","exres","learn","qisa","tam","quest"].forEach(function(i){$(i).classList.toggle("hide",ids.indexOf(i)<0)})}
 function setTop(title){$("h1").textContent=title}
 function stop(){clearInterval(tid);$("dlg").classList.add("hide");if(E){E=null}}
@@ -484,15 +488,17 @@ function loadBank(x){return Promise.resolve(window.BANK)}
 function route(){var x=X;stop();var my=++rt;
 setTop(T("exam")+x.title);show(["ldg"]);
 loadBank(x).then(function(q){if(my!=rt)return;Q=q;
-var sx=ld(XK(x.id),null);
-if(sx&&sx.ids&&sx.end&&sx.ids.every(function(n){var q=qOf(n);return q&&isOrd((sx.ord||{})[n],q)})){E=sx;if(Date.now()>=E.end)efinish();else eshow();return}
+var t0=function(m){XM=m;var g=ld(XK(x.id),null);XM="";return g&&+g.t0||0},ms=t0("qx_")>t0("")?["qx_",""]:["","qx_"];
+if(xresume(ms[0])||xresume(ms[1]))return;
 if(lload().on){lshow();return}
 startView()})}
-function startView(){show(["start"]);setTop(T("exam")+cur.title);$("exb").textContent=T("startb");$("sub").textContent=T("sub")(cur);
-$("info").textContent=T("qs")+Q.length;var hd=$("hist");hd.textContent="";var h=ld(HK(cur.id),[]);
+function xresume(m){XM=m;var sx=ld(XK(X.id),null);
+if(sx&&sx.ids&&sx.end&&sx.ids.every(function(n){var q=qOf(n);return q&&isOrd((sx.ord||{})[n],q)})){E=sx;if(Date.now()>=E.end)efinish();else eshow();return true}XM="";return false}
+function startView(){XM="";show(["start"]);setTop(T("exam")+cur.title);$("exb").textContent=T("startb");$("sub").textContent=T("sub")(cur);
+$("info").textContent=T("qs")+Q.length;var hd=$("hist");hd.textContent="";var h=ld(HK(cur.id),[]).concat(ld("hist_qx_"+cur.id,[])).sort(function(a,b){return b.d-a.d});
 if(h.length){var t0=document.createElement("b");t0.textContent=T("last");hd.appendChild(t0);
-h.forEach(function(x){var d=document.createElement("div");d.className="h";d.textContent=new Date(x.d).toLocaleString("az-AZ",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})+" — "+"Düz "+x.s+" · Səhv "+(x.t-x.s)+" ("+Math.round(x.s/x.t*100)+"%)";d.className="h att";var g=document.createElement("i");g.className="tag "+(x.p?"y":"n");g.textContent=x.p?T("yes"):T("no");d.appendChild(g);d.style.cursor="pointer";d.title="Səhvlərə baxmaq üçün toxunun";d.onclick=function(){showAttempt(x)};hd.appendChild(d)})}renderStats(hd)}
-function showAttempt(x){show(["exres"]);setTop(T("exam")+cur.title);$("escl").textContent=new Date(x.d).toLocaleString("az-AZ",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});$("esc").textContent="Düz "+x.s+" · Səhv "+(x.t-x.s);var pc=Math.round(x.s/x.t*100);$("ev").textContent=pc+"% — "+(x.p?T("pass"):T("fail"));$("ev").className="big "+(x.p?"pass":"fail");$("etime").textContent="";$("eagain").textContent="Ana səhifə";var box=$("erev");box.textContent="";
+h.forEach(function(x){var d=document.createElement("div");d.className="h";d.textContent=new Date(x.d).toLocaleString("az-AZ",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})+" — "+(x.m?"Qısa suallar: ":"")+"Düz "+x.s+" · Səhv "+(x.t-x.s)+" ("+xpct(x.s,x.t,x.m)+"%)";d.className="h att";var g=document.createElement("i");g.className="tag "+(x.p?"y":"n");g.textContent=x.p?T("yes"):T("no");d.appendChild(g);d.style.cursor="pointer";d.title="Səhvlərə baxmaq üçün toxunun";d.onclick=function(){showAttempt(x)};hd.appendChild(d)})}renderStats(hd)}
+function showAttempt(x){show(["exres"]);setTop((x.m?"Qısa suallar · İmtahan: ":T("exam"))+cur.title);$("escl").textContent=new Date(x.d).toLocaleString("az-AZ",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});$("esc").textContent="Düz "+x.s+" · Səhv "+(x.t-x.s);var pc=xpct(x.s,x.t,x.m);$("ev").textContent=pc+"% — "+(x.p?T("pass"):T("fail"));$("ev").className="big "+(x.p?"pass":"fail");$("etime").textContent="";$("eagain").textContent="Ana səhifə";var box=$("erev");box.textContent="";
 var wm={};(x.w||[]).forEach(function(it){wm[it.n]=it});var items=x.all?x.all.map(function(n){return wm[n]||{n:n,ok:true}}):x.w;
 if(!items||!items.length){var m=document.createElement("div");m.className="s";m.style.textAlign="center";m.textContent=x.w?"Səhv yoxdur!":"Bu qeyddə səhvlər saxlanılmayıb (köhnə imtahan).";box.appendChild(m);return}
 items.forEach(function(it,i){var q=qOf(it.n);if(!q)return;var a=it.ok?q.correct:it.a,r=a===q.correct;var d=document.createElement("div");d.className="err"+(r?" r":" w");d.style.borderLeftColor=r?"#2e9e4d":"#d33";var h1=document.createElement("div");h1.className="n";h1.textContent=(i+1)+". ("+T("q")+"№"+it.n+")";var t=document.createElement("div");t.textContent=q.q;d.appendChild(h1);d.appendChild(t);
@@ -504,10 +510,10 @@ function srec(m,ok){var k="sect_"+X.id,s=ld(k,{}),x=s[m]||[0,0];x[ok?0:1]++;s[m]
 function renderStats(hd){var s=ld(SK(cur.id),{ok:0,bad:0,days:{}});var w=document.createElement("div");w.className="card";var b=document.createElement("b");b.textContent="Statistika";w.appendChild(b);var tot=s.ok+s.bad;var l=document.createElement("div");l.className="h";l.textContent="\u00dcmumi: D\u00fcz "+s.ok+" \u00b7 S\u0259hv "+s.bad+" ("+(tot?Math.round(s.ok/tot*100):0)+"% d\u00fcz)";w.appendChild(l);Object.keys(s.days).sort().reverse().slice(0,14).forEach(function(k){var r=document.createElement("div");r.className="h";r.textContent=k+" \u2014 D\u00fcz "+s.days[k][0]+" \u00b7 S\u0259hv "+s.days[k][1];w.appendChild(r)});var bt=document.createElement("button");bt.textContent="Ümumi statistikanı sil";if(!tot)bt.className="hide";bt.onclick=function(){ask("İmtahan və Bütün suallar üzrə ümumi statistika silinsin? Bölmələrin tarixçəsi qalacaq.",function(){rm(SK(cur.id));startView()},"Sil")};w.appendChild(bt);hd.insertBefore(w,hd.firstChild)}
 function esave(){sv(XK(cur.id),E)}
 function qOf(n){return Q.filter(function(q){return q.n==n})[0]}
-function doStart(){E={ids:sh(Q).slice(0,cur.count).map(function(q){return q.n}),ord:{},ans:{},i:0,t0:Date.now(),end:Date.now()+cur.minutes*60000};
+function doStart(){E={ids:(XM?sh(Q.filter(function(q){return QX.indexOf(q.n)>=0})):sh(Q).slice(0,cur.count)).map(function(q){return q.n}),ord:{},ans:{},i:0,t0:Date.now(),end:Date.now()+cur.minutes*60000};
 E.ids.forEach(function(n){E.ord[n]=sh(qOf(n).options.map(function(_,i){return i}))});
 esave();eshow()}
-function eshow(){show(["exam"]);setTop(T("exam")+cur.title);$("eprev").textContent=T("prev");$("enext").textContent=T("next");$("efin").textContent=T("fin");
+function eshow(){show(["exam"]);setTop(xname());$("eprev").textContent=T("prev");$("enext").textContent=T("next");$("efin").textContent=T("fin");
 clearInterval(tid);$("tm").textContent="";tid=setInterval(tick,1000);tick();erender()}
 function tick(){if(!E)return;var r=Math.round((E.end-Date.now())/1000);$("tm").textContent=T("left")+fmt(r);if(r<=0){efinish()}}
 function erender(){var n=E.ids[E.i],q=qOf(n),tot=E.ids.length;
@@ -531,12 +537,12 @@ $("dyes").onclick=function(){$("dlg").classList.add("hide");var f=yes;yes=null;i
 $("exb").onclick=doStart;
 function efinish(){if(!E)return;$("dlg").classList.add("hide");clearInterval(tid);var e=E;E=null;rm(XK(cur.id));
 var ok=0,tot=e.ids.length;
-e.ids.forEach(function(n){if(e.ans[n]===0)ok++;rec(e.ans[n]===0);srec("exam",e.ans[n]===0)});
-show(["exres"]);setTop(T("exam")+cur.title);$("escl").textContent=T("score");$("eagain").textContent=T("homeb");
-$("esc").textContent=T("score")+": "+ok+T("of")+tot+" ("+Math.round(ok/tot*100)+"%)";
-{var pass=ok>=cur.pass,spent=Math.min(cur.minutes*60,Math.round((Date.now()-e.t0)/1000));
-var h=ld(HK(cur.id),[]);h.unshift({d:Date.now(),s:ok,t:tot,p:pass,o:e.ord,all:e.ids,w:e.ids.filter(function(n){return e.ans[n]!==0}).map(function(n){return {n:n,a:(e.ans[n]===undefined?null:e.ans[n])}})});sv(HK(cur.id),h.slice(0,30));
-$("ev").textContent=pass?T("pass"):T("fail");$("ev").className="big "+(pass?"pass":"fail");$("etime").textContent=(Date.now()>=e.end?"Vaxt bitdi · ":"")+T("spent")+fmt(spent)}
+e.ids.forEach(function(n){if(e.ans[n]===0)ok++;if(!XM)rec(e.ans[n]===0);srec(XM?"qx":"exam",e.ans[n]===0)});
+show(["exres"]);setTop(xname());$("escl").textContent=T("score");$("eagain").textContent=T("homeb");
+$("esc").textContent=T("score")+": "+ok+T("of")+tot+" ("+xpct(ok,tot,XM)+"%)";
+{var pass=ok>=xneed(),spent=Math.min(cur.minutes*60,Math.round((Date.now()-e.t0)/1000));
+var h=ld(HK(cur.id),[]);h.unshift({d:Date.now(),m:XM?"qx":undefined,s:ok,t:tot,p:pass,o:e.ord,all:e.ids,w:e.ids.filter(function(n){return e.ans[n]!==0}).map(function(n){return {n:n,a:(e.ans[n]===undefined?null:e.ans[n])}})});sv(HK(cur.id),h.slice(0,30));
+$("ev").textContent=pass?T("pass"):T("fail");$("ev").className="big "+(pass?"pass":"fail");$("etime").textContent=(XM?"Keçid balı: "+xneed()+" / "+tot+" (90%) · ":"")+(Date.now()>=e.end?"Vaxt bitdi · ":"")+T("spent")+fmt(spent)}
 var box=$("erev");box.textContent="";
 e.ids.forEach(function(n,i){var q=qOf(n),a=e.ans[n],wrong=a!==0;var d=document.createElement("div");d.className="err"+(wrong?" w":" r");d.style.borderLeftColor=wrong?"#d33":"#2e9e4d";
 var h1=document.createElement("div");h1.className="n";h1.textContent=(i+1)+".";
@@ -793,6 +799,7 @@ what($("uqm"),"Minimal əzbərin "+UB.length+" sualı 5 blokda. Bloklar ardıcı
 what($("lrb"),"Bankın "+window.BANK.length+" sualı bir-bir, cavab dərhal yoxlanılır.");
 what($("tmb"),"Bazanın "+TM.length+" sualının hamısı. Sözlə axtarış və nömrə ilə keçid var.");
 what($("qsb"),"Seçilmiş "+QX.length+" sual. Səhvləri ayrıca təkrarlamaq olur.");
+what($("qxb"),QX.length+" sualın hamısı, "+cur.minutes+" dəqiqə. Keçmək üçün ən azı "+Math.ceil(QX.length*.9)+" düzgün cavab (90%).");
 what($("ezb"),"Əzbərlənməli "+mini+" sual bir axınla, bloksuz.");
 
 /* vitrage windows: open the block, a closed one says why */
@@ -830,9 +837,9 @@ function five(){stick.classList.toggle("five",!!E&&E.end-Date.now()<=300000)}
 new MutationObserver(five).observe($("tm"),{childList:true});
 
 /* home: where each section stands, and "Davam et" */
-var SECT=[["exam","İmtahan","exb"],["learn","Bütün suallar","lrb"],["tam","Tam baza","tmb"],["quest","Quest","uqb"],["quest253","Quest (253)","uqm"],["qisa","Qısa suallar","qsb"],["ez","Minimal əzbər","ezb"]];
+var SECT=[["exam","İmtahan","exb"],["learn","Bütün suallar","lrb"],["tam","Tam baza","tmb"],["quest","Quest","uqb"],["quest253","Quest (253)","uqm"],["qisa","Qısa suallar","qsb"],["qx","Qısa suallar: İmtahan","qxb"],["ez","Minimal əzbər","ezb"]];
 function n(o){return o&&typeof o=="object"?Object.keys(o).length:0}
-function prog(m){var s;if(m=="exam"){s=ld(XK(X.id),null);if(s&&s.ids)return "Yarımçıq imtahan: "+n(s.ans)+" / "+s.ids.length+" cavablandırılıb";var h=ld(HK(X.id),[]);return h.length?"Sonuncu nəticə: "+h[0].s+" / "+h[0].t:""}
+function prog(m){var s;if(m=="qx"){s=ld("exam_qx_"+X.id,null);if(s&&s.ids)return "Yarımçıq imtahan: "+n(s.ans)+" / "+s.ids.length+" cavablandırılıb";var g=ld("hist_qx_"+X.id,[]);return g.length?"Sonuncu nəticə: "+g[0].s+" / "+g[0].t+" ("+xpct(g[0].s,g[0].t,1)+"%)":""}if(m=="exam"){s=ld(XK(X.id),null);if(s&&s.ids)return "Yarımçıq imtahan: "+n(s.ans)+" / "+s.ids.length+" cavablandırılıb";var h=ld(HK(X.id),[]);return h.length?"Sonuncu nəticə: "+h[0].s+" / "+h[0].t:""}
 if(m=="learn"){s=ld(AK,null);return "Cavablandırılıb: "+n(s&&s.a)+" / "+window.BANK.length}
 if(m=="tam"){s=ld("tam_"+X.id,null);return "Cavablandırılıb: "+n(s&&s.a)+" / "+TM.length}
 if(m=="quest"||m=="quest253"){s=ld((m=="quest"?"quest2_":"quest253b_")+X.id,null);var k=0,p=s&&s.pass||{};for(var b in p)if(p[b])k++;return "Keçilib: "+k+" / "+(m=="quest"?10:5)+" blok"}
@@ -843,9 +850,9 @@ var LAST="last_"+X.id;
 function home2(){SECT.forEach(function(x){var t=prog(x[0]);progs[x[0]].textContent=t;progs[x[0]].classList.toggle("hide",!t);if(rsts[x[0]])rsts[x[0]].disabled=!used(x[0])});
 var st=ld("sect_"+X.id,{}),card=$("hist").querySelector(".card");if(card&&!card.querySelector(".secs")){var box=el("div","secs");box.appendChild(el("b",null,"Bölmələr üzrə (yeni hesab)"));SECT.forEach(function(x){var v=st[x[0]]||[0,0];box.appendChild(el("div","h",x[1]+": Düz "+v[0]+" · Səhv "+v[1]))});card.insertBefore(box,card.querySelector("button"));
 var sum=card.querySelector(".h");sum.textContent=sum.textContent.replace("Ümumi:","İmtahan və Bütün suallar:")}
-var l=ld(LAST,null),x=l&&SECT.filter(function(s){return s[0]==l.m})[0];go.classList.toggle("hide",!x||l.m=="exam");if(x)go.textContent="Davam et: "+x[1]+(l.m.indexOf("quest")==0?" · Blok "+(l.b+1):"")}
-var KEYS={exam:[XK(X.id),HK(X.id)],learn:[AK,LK,RK("learn")],tam:["tam_"+X.id,RK("tam")],quest:["quest2_"+X.id],quest253:["quest253b_"+X.id],qisa:["qisa_"+X.id],ez:["ezber_"+X.id]};
-function used(m){var v=ld("sect_"+X.id,{})[m];if(v&&(v[0]||v[1]))return true;if(m=="exam")return !!ld(XK(X.id),null)||ld(HK(X.id),[]).length>0;var d=ld(KEYS[m][0],null);if(!d)return false;
+var l=ld(LAST,null),x=l&&SECT.filter(function(s){return s[0]==l.m})[0];go.classList.toggle("hide",!x||l.m=="exam"||l.m=="qx");if(x)go.textContent="Davam et: "+x[1]+(l.m.indexOf("quest")==0?" · Blok "+(l.b+1):"")}
+var KEYS={exam:["exam_"+X.id,"hist_"+X.id],qx:["exam_qx_"+X.id,"hist_qx_"+X.id],learn:[AK,LK,RK("learn")],tam:["tam_"+X.id,RK("tam")],quest:["quest2_"+X.id],quest253:["quest253b_"+X.id],qisa:["qisa_"+X.id],ez:["ezber_"+X.id]};
+function used(m){var v=ld("sect_"+X.id,{})[m];if(v&&(v[0]||v[1]))return true;if(m=="exam")return !!ld(XK(X.id),null)||ld(HK(X.id),[]).length>0;if(m=="qx")return !!ld(KEYS.qx[0],null)||ld(KEYS.qx[1],[]).length>0;var d=ld(KEYS[m][0],null);if(!d)return false;
 if(m=="quest"||m=="quest253")return n(d.pass)>0||Object.keys(d.run||{}).some(function(b){return n(d.run[b].a)>0});return n(d.a)>0||!!d.r}
 function wipe(m){KEYS[m].forEach(rm);var k="sect_"+X.id,t=ld(k,{});if(t[m]){delete t[m];sv(k,t)}var l=ld(LAST,null);if(l&&l.m==m)rm(LAST);startView()}
 var rsts={};SECT.forEach(function(x){var p=progs[x[0]],r=el("button","rst","Tarixçəni sıfırla");r.id="rst-"+x[0];r.setAttribute("aria-label",x[1]+": "+r.textContent);r.onclick=function(){ask("«"+x[1]+"» bölməsinin tarixçəsi silinsin?",function(){wipe(x[0])},"Sil")};p.parentNode.insertBefore(r,p.nextSibling);rsts[x[0]]=r});
@@ -854,7 +861,7 @@ var urst=el("button","rst","Tarixçəni sıfırla"),ulist0=ulist;urst.id="urst";
 ulist=function(){ulist0();urst.disabled=!used(UM?"quest253":"quest")};
 urst.onclick=function(){ask("«"+UT+"» bölməsinin tarixçəsi silinsin?",function(){wipe(UM?"quest253":"quest");umode(UM)},"Sil")};
 go.onclick=function(){var l=ld(LAST,null);if(!l)return;if(l.m=="learn")lshow();else if(l.m=="tam")topen();else if(l.m=="qisa")$("qsb").click();else if(l.m=="ez")$("ezb").click();else{umode(l.m=="quest"?0:1);ustart(l.b)}};
-function track(){var m=null,b;if(on("exam"))m="exam";else if(on("learn"))m="learn";else if(on("tam"))m="tam";else if(on("quest")&&on("ucard")){m=UM?"quest253":"quest";b=ub}else if(on("qisa")&&!RV)m=QK.indexOf("ezber_")==0?"ez":"qisa";if(m)sv(LAST,{m:m,b:b})}
+function track(){var m=null,b;if(on("exam"))m=XM?"qx":"exam";else if(on("learn"))m="learn";else if(on("tam"))m="tam";else if(on("quest")&&on("ucard")){m=UM?"quest253":"quest";b=ub}else if(on("qisa")&&!RV)m=QK.indexOf("ezber_")==0?"ez":"qisa";if(m)sv(LAST,{m:m,b:b})}
 var tmo=new MutationObserver(track);["exam","learn","tam","quest","ucard","qisa"].forEach(function(i){tmo.observe($(i),{attributes:true,attributeFilter:["class"]})});
 
 /* the delete-history dialog: the safe button is the gold one */
@@ -862,8 +869,13 @@ var ask0=ask;ask=function(t,ok,okl){$("dlg").classList.toggle("del",okl=="Sil");
 
 /* a saved exam is continued from home, not replaced */
 function saved(){var s=ld(XK(X.id),null);return !!(s&&s.ids&&s.end)}
-var startView0=startView;startView=function(){startView0();if(saved())$("exb").textContent="İmtahanı davam etdir";home2()};
-$("exb").onclick=function(){if(saved()){route();setTimeout(function(){if(on("start")){rm(XK(X.id));startView()}},50)}else doStart()};
+var startView0=startView;startView=function(){startView0();if(saved())$("exb").textContent="İmtahanı davam etdir";$("qxb").textContent="Qısa suallar: "+(ld("exam_qx_"+X.id,null)?"İmtahanı davam etdir":"İmtahan ("+QX.length+")");home2()};
+$("exb").onclick=function(){XM="";if(!saved())doStart();else if(!xresume("")){rm(XK(X.id));startView()}};
+/* the short-questions exam: from home and from the section itself */
+function qxgo(){RV=null;XM="qx_";if(!saved())doStart();else if(!xresume("qx_")){rm("exam_qx_"+X.id);startView()}}
+$("qxb").onclick=qxgo;
+var qxin=el("button","m");qxin.id="qxin";qxin.onclick=qxgo;$("qisa").appendChild(qxin);
+var qr2=qrender;qrender=function(){qr2();var q=QK.indexOf("qisa_")==0;qxin.classList.toggle("hide",!q);if(q)qxin.textContent=ld("exam_qx_"+X.id,null)?"İmtahanı davam etdir":"İmtahan: "+QX.length+" sual, "+cur.minutes+" dəqiqə"};
 $("eagain").onclick=route;
 
 /* back button / gesture: any section -> home, an open dialog just closes */
