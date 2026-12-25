@@ -659,30 +659,32 @@ function uopen(b){return b==0||!!US.pass[b-1]}
 function ubad(R,n){return n in R.a&&R.a[n]!==uq(n).correct}
 function ucnt(R){return R.ids.filter(function(n){return ubad(R,n)}).length}
 function uerrs(){var R=US.run[ub];return R.ids.filter(function(n){return ubad(R,n)&&!(R.fix&&R.fix[n])})}
+/* Quest (253): every mistake corrected also passes the block, whatever the score was */
+function ufixed(){var R=US.run[ub];if(UM&&!US.pass[ub]&&!ufree(R).length&&!uerrs().length)US.pass[ub]=R.ids.length-ucnt(R)||-1}
 function upane(p){["ublk","ucard","uend"].forEach(function(i){$(i).classList.toggle("hide",i!=p)});$("ulist").classList.toggle("hide",p=="ublk");window.scrollTo(0,0)}
 function uload(){var s=ld(UK,null),ob=function(v){return v&&typeof v=="object"&&!Array.isArray(v)?v:{}};s=ob(s);US={pass:ob(s.pass),run:ob(s.run)};
 Object.keys(US.run).forEach(function(b){var R=US.run[b];if(!(b>=0&&b<UN&&R&&Array.isArray(R.ids)&&R.a&&R.ord&&R.ids.length==usize(+b)&&R.ids.every(function(n){return uids(+b).indexOf(n)>=0&&isOrd(R.ord[n],uq(n))})))delete US.run[b]})}
 function ulist(){show(["quest"]);setTop(UT+": "+cur.title);upane("ublk");var k=0,box=$("ubs");box.textContent="";
 for(var i=0;i<UN;i++)if(US.pass[i])k++;$("ust").textContent="Keçilib: "+k+" / "+UN;
-$("urule").textContent=UM?"Növbəti blok 50 sualdan ən azı 40 düzgün cavabla açılır (sonuncu blokda 53-dən 43).":"Növbəti blok 50 sualdan ən azı 40 düzgün cavabla açılır (sonuncu blokda 40-dan 32).";
+$("urule").textContent=UM?"Növbəti blok 50 sualdan ən azı 40 düzgün cavabla açılır (sonuncu blokda 53-dən 43). Düzgün cavab daha azdırsa, bütün səhvləri düzəldin və blok keçilmiş sayılacaq.":"Növbəti blok 50 sualdan ən azı 40 düzgün cavabla açılır (sonuncu blokda 40-dan 32).";
 for(i=0;i<UN;i++)(function(b){var e=document.createElement("button"),R=US.run[b],n=R?Object.keys(R.a).length:0,t=uname(b);e.className="m ex";
-if(!uopen(b)){e.className+=" lock";e.disabled=true}else{if(US.pass[b])t="✓ "+t+" · "+US.pass[b]+" / "+usize(b);else if(!n)e.classList.add("p");
+if(!uopen(b)){e.className+=" lock";e.disabled=true}else{if(US.pass[b])t="✓ "+t+" · "+Math.max(US.pass[b],0)+" / "+usize(b)+(US.pass[b]<uneed(b)?" · səhvlər düzəldilib":"");else if(!n)e.classList.add("p");
 if(n&&n<usize(b))t+=" · davam et ("+n+" / "+usize(b)+")";else if(n&&!US.pass[b])t+=" · keçilmədi, "+(usize(b)-ucnt(R))+" / "+usize(b)}
 e.textContent=t;e.onclick=function(){ustart(b)};box.appendChild(e)})(i)}
 function ustart(b){if(!uopen(b))return;ub=b;if(!US.run[b])ufresh(b);usave();urender()}
 function ustat(){var R=US.run[ub],V=R.r||R,k=Object.keys(V.a).length,w=ucnt(V);$("ust").textContent=(R.r?"Səhvlərin təkrarı · ":"")+"Düz: "+(k-w)+(R.r?" · Səhv: ":" · Səhv haqqı: ")+w+(R.r?"":" / "+(usize(ub)-uneed(ub)))}
-function urender(){var R=US.run[ub],V=R.r||R;setTop(UT+" · "+uname(ub)+": "+cur.title);ustat();
+function urender(){ufixed();var R=US.run[ub],V=R.r||R;setTop(UT+" · "+uname(ub)+": "+cur.title);ustat();
 if(V.i>=V.ids.length){if(R.r){delete R.r;if(!US.pass[ub]&&!uerrs().length){ufresh(ub);usave();urender();return}usave();ustat()}uend();return}
 upane("ucard");var n=V.ids[V.i],q=uq(n),box=$("uopts");$("unum").textContent=(V.i+1)+" / "+V.ids.length;$("uart").classList.toggle("hide",!q.art);$("uqt").textContent=q.q;box.textContent="";
 V.ord[n].forEach(function(oi,k){var e=document.createElement("button");e.className="o";var s=document.createElement("b");s.textContent=L[k]+".";var t=document.createElement("span");t.textContent=q.options[oi];e.appendChild(s);e.appendChild(t);
 e.onclick=function(){if(n in V.a)return;V.a[n]=oi;if(!R.r)srec(UM?"quest253":"quest",oi===q.correct);if(R.r&&oi===q.correct){R.fix=R.fix||{};R.fix[n]=1}
-if(!R.r&&Object.keys(R.a).length==R.ids.length){var ok=R.ids.length-ucnt(R);if(ok>=uneed(ub))US.pass[ub]=Math.max(US.pass[ub]||0,ok)}
+if(!R.r&&Object.keys(R.a).length==R.ids.length){var ok=R.ids.length-ucnt(R);if(ok>=uneed(ub))US.pass[ub]=Math.max(US.pass[ub]||0,ok)}ufixed();
 usave();upaint();ustat()};box.appendChild(e)});upaint()}
 function upaint(){var R=US.run[ub],V=R.r||R,n=V.ids[V.i],done=n in V.a;$("unext").classList.toggle("hide",!done);var h=ufree(V);$("unext").textContent=h.length?(unx(V)>V.i?"Növbəti":"Cavabsız suallara qayıt ("+h.length+")"):R.r&&!US.pass[ub]&&!uerrs().length?"Bloku yenidən keç":"Nəticə";$("uprev").disabled=V.i<1;$("ufwd").disabled=V.i>=V.ids.length-1;
 if(done)Array.prototype.forEach.call($("uopts").children,function(c,j){var oi=V.ord[n][j];if(oi===uq(n).correct)c.classList.add("ok");else if(oi===V.a[n])c.classList.add("bad")})}
-function uend(){var R=US.run[ub],t=R.ids.length,ok=t-ucnt(R),p=ok>=uneed(ub),e=uerrs().length;upane("uend");
+function uend(){var R=US.run[ub],t=R.ids.length,ok=t-ucnt(R),e=uerrs().length,fx=UM&&ok<uneed(ub)&&!e,p=fx||ok>=uneed(ub);upane("uend");
 $("usc").textContent="Düz "+ok+" / "+t;$("uv").textContent=p?"KEÇDİ":"KEÇMƏDİ";$("uv").className="big "+(p?"pass":"fail");
-$("uinfo").textContent=p?(ub+1<UN?"Növbəti blok açıqdır: "+uname(ub+1):"Bütün bloklar bitdi!"):US.pass[ub]?"Bu blok əvvəl keçilib, növbəti blok açıq qalır.":"Keçmək üçün ən azı "+uneed(ub)+" düzgün cavab lazımdır. "+(e?"Əvvəlcə səhvləri təkrarlayın, sonra blok yenidən veriləcək.":"Bloku yenidən keçin.");$("uerr").classList.toggle("p",!US.pass[ub]);$("unew").classList.toggle("p",!US.pass[ub]&&!e);
+$("uinfo").textContent=(fx?"Bütün səhvlər düzəldildi. ":"")+(p?(ub+1<UN?"Növbəti blok açıqdır: "+uname(ub+1):"Bütün bloklar bitdi!"):US.pass[ub]?"Bu blok əvvəl keçilib, növbəti blok açıq qalır.":UM?"Lazım olan düzgün cavab: ən azı "+uneed(ub)+". "+(ub+1<UN?"Bütün səhvləri düzəldin, növbəti blok açılacaq.":"Bütün səhvləri düzəldin, blok keçilmiş sayılacaq."):"Keçmək üçün ən azı "+uneed(ub)+" düzgün cavab lazımdır. "+(e?"Əvvəlcə səhvləri təkrarlayın, sonra blok yenidən veriləcək.":"Bloku yenidən keçin."));$("uerr").classList.toggle("p",!US.pass[ub]);$("unew").classList.toggle("p",!US.pass[ub]&&!e);
 $("unb").classList.toggle("hide",!(US.pass[ub]&&ub+1<UN));$("uerr").classList.toggle("hide",!e);$("uerr").textContent="Yalnız səhvləri təkrarla ("+e+")"}
 $("uqb").onclick=function(){umode(0)};$("uqm").onclick=function(){umode(1)};$("uhome").onclick=function(){startView()};$("ulist").onclick=function(){ulist()};
 function ufree(V){return V.ids.filter(function(n){return !(n in V.a)})}
@@ -804,7 +806,7 @@ what($("ezb"),"Əzbərlənməli "+mini+" sual bir axınla, bloksuz.");
 
 /* vitrage windows: open the block, a closed one says why */
 ["vit0","vit1"].forEach(function(id,m){var why=el("p","why hide");$(id).parentNode.insertBefore(why,$(id).nextSibling);$(id).addEventListener("click",function(e){var w=e.target.closest("button");if(!w)return;var b=+w.getAttribute("data-b"),g=ld((m?"quest253b_":"quest2_")+X.id,null),pass=g&&g.pass||{};
-if(b&&!pass[b-1]){why.textContent="Blok "+(b+1)+" bağlıdır: əvvəlcə Blok "+b+" keçilməlidir (50 sualdan ən azı 40 düzgün).";why.classList.remove("hide");return}why.classList.add("hide");umode(m);ustart(b)})});
+if(b&&!pass[b-1]){why.textContent="Blok "+(b+1)+" bağlıdır: əvvəlcə Blok "+b+" keçilməlidir (50 sualdan ən azı 40 düzgün"+(m?" və ya bütün səhvlər düzəldilib":"")+").";why.classList.remove("hide");return}why.classList.add("hide");umode(m);ustart(b)})});
 
 /* "variants are artificial": a label of its own */
 function art(num,on){var t=$(num+"-art");if(!t){t=el("span","art");t.id=num+"-art";t.textContent="variantlar süni tərtib edilib";$(num).parentNode.insertBefore(t,$(num).nextSibling)}t.classList.toggle("hide",!on)}
